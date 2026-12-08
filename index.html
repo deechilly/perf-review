@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An office satire generator. Answer a few questions and get a performance review that could only have come from HR.">
+  <title>Performance Review Generator | Personnel Office</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="review.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="site-width brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Personnel Office</span>
+    </div>
+  </header>
+
+  <main class="site-width">
+    <header class="intro">
+      <h1>Performance Review<br>Generator</h1>
+      <p>Turn a few facts about an employee into a suspiciously official performance review.</p>
+    </header>
+
+    <div class="workspace">
+      <section class="panel" aria-labelledby="questionnaire-title">
+        <div class="panel-title">
+          <h2 id="questionnaire-title">Employee questionnaire</h2>
+        </div>
+        <form id="questionnaire">
+          <div class="field">
+            <label for="employee">Employee name</label>
+            <input id="employee" name="employee" type="text" placeholder="e.g. Pat Morgan" maxlength="80" required>
+          </div>
+          <div class="field">
+            <label for="delivery">How often does work get finished?</label>
+            <select id="delivery" name="delivery">
+              <option value="early">Ahead of schedule</option>
+              <option value="mostly" selected>Usually on time</option>
+              <option value="late">Eventually</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="meetings">What happens in meetings?</label>
+            <select id="meetings" name="meetings">
+              <option value="leads">Takes the lead</option>
+              <option value="listens" selected>Listens and takes notes</option>
+              <option value="vanishes">Finds a reason to leave</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="initiative">How much direction is needed?</label>
+            <select id="initiative" name="initiative">
+              <option value="independent">Very little</option>
+              <option value="checkins" selected>A few check-ins</option>
+              <option value="detailed">Detailed instructions</option>
+            </select>
+          </div>
+          <button class="primary" type="submit">Generate review</button>
+        </form>
+        <noscript><p class="no-script">Enable JavaScript to generate a review.</p></noscript>
+      </section>
+
+      <section class="panel result" aria-labelledby="review-title">
+        <div class="panel-title">
+          <h2 id="review-title">Performance appraisal</h2>
+          <span id="example-label">Sample</span>
+        </div>
+        <div class="paper-wrap">
+          <article class="paper" id="appraisal" aria-labelledby="appraisal-heading">
+            <p class="memo-label">Personnel Office / Annual appraisal</p>
+            <h3 id="appraisal-heading" tabindex="-1">Pat Morgan</h3>
+            <div id="review-content">
+              <p>Pat Morgan delivers work within the window in which it can still be called a priority. Meeting notes are consistently available to anyone seeking a written record of what remains undecided.</p>
+              <p>A short check-in usually restores agreement on what the assignment was. Management recommends carrying forward the current objectives, especially the ones that have already been approved.</p>
+            </div>
+            <p class="memo-signoff">For internal circulation</p>
+          </article>
+          <div id="review-actions" class="actions" hidden>
+            <button id="copy-review" type="button">Copy review</button>
+            <button id="print-review" type="button">Print review</button>
+          </div>
+          <p id="action-status" class="action-status" role="status"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-width footer">
+    <p>An unofficial tribute to the Dilbert-era review generator. Made for office satire.</p>
+  </footer>
+</body>
+</html>
