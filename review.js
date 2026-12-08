@@ -1,68 +1,33 @@
 "use strict";
 
-const deliveryLines = {
-  early: [
-    "turns in work early enough to give the committee time to change the requirements.",
-    "regularly beats deadlines, a practice management hopes will become sustainable once it is mandatory.",
-    "completes assignments ahead of schedule, creating valuable opportunities to review work that was previously considered finished."
-  ],
-  mostly: [
-    "delivers work within the window in which it can still be called a priority.",
-    "meets deadlines with sufficient regularity to preserve the current reporting format.",
-    "has completed most assignments within the period covered by this appraisal."
-  ],
-  late: [
-    "has helped the department distinguish between the published deadline and the date the work is needed.",
-    "continues to make progress on several initiatives that other departments have already commemorated.",
-    "shows a consistent willingness to revisit delivery estimates as more dates become available."
-  ]
-};
-
-const meetingLines = {
-  leads: [
-    "Colleagues can reliably count on leaving a meeting with three action items and a date for the next meeting.",
-    "Discussion rarely ends without someone volunteering to circulate a new agenda.",
-    "The team credits this approach with keeping several conversations alive across multiple quarters."
-  ],
-  listens: [
-    "Meeting notes are consistently available to anyone seeking a written record of what remains undecided.",
-    "Careful listening has preserved valuable context about who originally suggested the meeting.",
-    "The notes provide a reliable record of which decisions were deferred and who was in the room when it happened."
-  ],
-  vanishes: [
-    "The ability to leave before action items are assigned has been observed by several senior colleagues.",
-    "Participation is concentrated in the opening minutes, when most of the optimism is still available.",
-    "Several meetings have continued in this employee’s absence, which the committee considers a sign of team resilience."
-  ]
-};
-
-const initiativeLines = {
-  independent: [
-    "Minimal supervision has allowed management to learn of several initiatives only after their completion.",
-    "Independent judgment is frequently exercised during the interval between a question and management’s reply.",
-    "This employee identifies work the department has yet to put on a spreadsheet."
-  ],
-  checkins: [
-    "A short check-in usually restores agreement on what the assignment was.",
-    "Occasional guidance has kept the work broadly aligned with whichever priorities were discussed most recently.",
-    "Regular check-ins have helped the team maintain a shared understanding of the next check-in."
-  ],
-  detailed: [
-    "Detailed written instructions have measurably improved the quality of the written instructions.",
-    "Clear direction produces dependable results once all reviewers agree on what the directions say.",
-    "The department can attribute completed work to specific instructions, several of which are still in draft."
-  ]
-};
-
-const closingLines = [
-  "Management recommends carrying forward the current objectives, especially the ones that have already been approved.",
-  "The committee will consider an expanded remit when someone can locate the existing one.",
-  "Further progress will be assessed once the department has agreed on a unit of measurement.",
-  "The next review should revisit these findings when they are old enough to qualify as a trend."
+const reviewLayouts = [
+  [["delivery", "meetings"], ["initiative", "closing"]],
+  [["opening", "delivery"], ["initiative", "meetings"], ["closing"]],
+  [["meetings", "initiative"], ["delivery", "observation", "closing"]],
+  [["opening", "meetings", "delivery"], ["initiative", "observation"], ["closing"]],
+  [["initiative", "delivery"], ["meetings", "closing"]],
+  [["opening", "initiative"], ["delivery", "meetings", "observation", "closing"]]
 ];
 
-function pick(lines) {
-  return lines[Math.floor(Math.random() * lines.length)];
+const drawsByPool = new WeakMap();
+
+function draw(lines) {
+  if (!drawsByPool.has(lines)) {
+    drawsByPool.set(lines, { remaining: [], last: undefined });
+  }
+
+  const pool = drawsByPool.get(lines);
+  if (pool.remaining.length === 0) {
+    pool.remaining = [...lines];
+  }
+
+  let index = Math.floor(Math.random() * pool.remaining.length);
+  if (pool.remaining[index] === pool.last) {
+    index = (index + 1) % pool.remaining.length;
+  }
+
+  [pool.last] = pool.remaining.splice(index, 1);
+  return pool.last;
 }
 
 const form = document.querySelector("#questionnaire");
@@ -76,21 +41,17 @@ const status = document.querySelector("#action-status");
 
 function writeReview(answers) {
   const name = answers.get("employee").trim();
-  const delivery = deliveryLines[answers.get("delivery")];
-  const meetings = meetingLines[answers.get("meetings")];
-  const initiative = initiativeLines[answers.get("initiative")];
-  const initiativeLine = pick(initiative);
-  const closingLine = pick(closingLines);
-  const paragraphs = [
-    name + " " + pick(delivery) + " " + pick(meetings),
-    initiativeLine + " " + closingLine
-  ];
-  const previous = Array.from(content.children, (paragraph) => paragraph.textContent);
-
-  if (paragraphs.every((paragraph, index) => paragraph === previous[index])) {
-    const nextClosing = closingLines[(closingLines.indexOf(closingLine) + 1) % closingLines.length];
-    paragraphs[1] = initiativeLine + " " + nextClosing;
-  }
+  const lines = {
+    opening: () => draw(openingLines),
+    delivery: () => name + " " + draw(deliveryLines[answers.get("delivery")]),
+    meetings: () => draw(meetingLines[answers.get("meetings")]),
+    initiative: () => draw(initiativeLines[answers.get("initiative")]),
+    observation: () => draw(officeObservations),
+    closing: () => draw(closingLines)
+  };
+  const paragraphs = draw(reviewLayouts).map((group) => (
+    group.map((section) => lines[section]()).join(" ")
+  ));
 
   heading.textContent = name;
   content.replaceChildren(...paragraphs.map((text) => {

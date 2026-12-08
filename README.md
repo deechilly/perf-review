@@ -1,6 +1,6 @@
 # Performance Review Generator
 
-A small office satire site inspired by the old Dilbert.com performance review generator. Enter a name and answer three questions to get a deadpan appraisal you can copy or print. Submit the same answers again for fresh wording.
+A small office satire site inspired by the old Dilbert.com performance review generator. Enter a name and answer three questions to get a deadpan appraisal you can copy or print. Submit the same answers again to get a different appraisal structure and fresh wording. Each answer has its own rotating set of lines.
 
 ## Run locally
 
