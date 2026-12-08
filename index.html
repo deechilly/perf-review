@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A satirical peer review generator for the remote, hybrid, and allegedly AI-powered workplace.">
+  <meta property="og:title" content="Corporate Doublespeak: Modern Peer Review Generator">
+  <meta property="og:description" content="Write a suspiciously positive appraisal of life on Slack, on mute, and in meetings.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23111e30'/%3E%3Cpath d='M6 4.5h8l4 4v11H6z M14 4.5v4h4 M9 12h6 M9 15.5h4' fill='none' stroke='%2396d4c7' stroke-width='1.5'/%3E%3C/svg%3E">
   <title>Corporate Doublespeak: Modern Peer Review Generator</title>
   <style>
     :root {
@@ -468,9 +472,9 @@
     "use strict";
 
     const pronouns = {
-      he: { subject: "he", object: "him", possessive: "his", singular: true, is: "is", was: "was", has: "has", does: "does" },
-      she: { subject: "she", object: "her", possessive: "her", singular: true, is: "is", was: "was", has: "has", does: "does" },
-      they: { subject: "they", object: "them", possessive: "their", singular: false, is: "are", was: "were", has: "have", does: "do" }
+      he: { subject: "he", object: "him", possessive: "his", reflexive: "himself", singular: true, is: "is", was: "was", has: "has", does: "does" },
+      she: { subject: "she", object: "her", possessive: "her", reflexive: "herself", singular: true, is: "is", was: "was", has: "has", does: "does" },
+      they: { subject: "they", object: "them", possessive: "their", reflexive: "themselves", singular: false, is: "are", was: "were", has: "have", does: "do" }
     };
 
     function inflect(verb, singular) {
@@ -480,6 +484,8 @@
       return verb + "s";
     }
 
+    // Pronoun tokens and {verb:x} agree with the employee's pronouns; {name} is always singular,
+    // so verbs that follow it are written out. A capitalized token produces a capitalized word.
     function personalize(template, person) {
       return template.replace(/\{([A-Za-z]+)(?::([a-z]+))?\}/g, (_, token, verb) => {
         const key = token.toLowerCase();
@@ -488,313 +494,526 @@
       });
     }
 
-    // Each phrase bank orders its variants from subtle to maximum satire.
+    // Every bank is indexed by ambiguity level: sincere praise with a quiet reservation,
+    // praise with an obvious second reading, then a deadpan roast in an official voice.
+    // Summary lines follow the role line, which introduces the employee by name, so they open with
+    // a pronoun or another subject. Bullets are review-style fragments with an implied subject.
     const traits = {
       ghost: {
         competency: "communication",
-        levels: [
+        summary: [
           [
-            "{Subject} {verb:protect} long blocks for focused work and {verb:handle} incoming messages in batches.",
-            "{Possessive} chat presence is intentionally measured, with replies reserved for questions that remain open.",
-            "{Subject} {has} set a clear precedent for asynchronous communication across time zones.",
-            "The team has learned to leave enough context for {object} to catch up independently."
+            "{Subject} {verb:protect} long stretches of focused time and {verb:handle} incoming messages in thoughtful batches.",
+            "{Possessive} approach to chat is deliberate, and colleagues have learned to put everything they need in the first message.",
+            "{Subject} {has} modeled asynchronous communication for the whole team, often well into the following day.",
+            "The team has become noticeably more self-sufficient since {name} began blocking focus time."
           ],
           [
-            "{Subject} {has} sent a clear message about the importance of deep work by declining to send one back.",
-            "{Subject} {is} available for urgent requests that still qualify as urgent once the focus block ends.",
-            "{Possessive} focus block is one of the few meetings on the calendar that never gets interrupted.",
-            "Coworkers describe {possessive} availability as asynchronous even by asynchronous standards."
+            "{Subject} {has} sent a clear message about the value of deep work by declining to send any others.",
+            "{Possessive} focus blocks are the most respected meetings on the calendar, largely because no one else is invited.",
+            "Colleagues describe {object} as easy to work with once {subject} {verb:surface}.",
+            "{Subject} {is} always available for urgent issues, provided the issue is still urgent at the end of the week."
           ],
           [
-            "{Subject} {has} reduced Slack interruptions by becoming indistinguishable from a deactivated account.",
-            "{Possessive} “back shortly” status has outlived two team names and a migration to Teams.",
-            "The team would consult {object} on urgent matters if anyone knew which quarter {subject} {was} planning to check Slack.",
-            "{Subject} {verb:keep} notifications off so thoroughly that some colleagues now file requests as oral history."
+            "{Subject} {has} reduced chat interruptions to zero by becoming indistinguishable from a deactivated account.",
+            "{Possessive} “back in 10” status has now outlasted two reorganizations and a messaging-platform migration.",
+            "IT has twice flagged {possessive} account for deprovisioning, and {subject} {was} not available to object.",
+            "{Subject} {has} achieved true deep work, defined here as a state from which no message returns."
+          ]
+        ],
+        bullets: [
+          [
+            "Protects focus time, and responds promptly once it ends.",
+            "Encourages colleagues to look for answers in the documentation first.",
+            "Keeps {possessive} status accurate, including the parts that say “Away.”",
+            "Responds to every message that is still relevant by the time {subject} {verb:see} it.",
+            "Brings a calm, unhurried presence to every channel {subject} {verb:join}."
+          ],
+          [
+            "Gives every question the time it needs to resolve itself.",
+            "Has helped colleagues discover how much they can accomplish without {object}.",
+            "Rarely lets a notification interrupt {possessive} train of thought, or anyone else’s.",
+            "Replies with a consistency the team has learned to plan around.",
+            "Treats “online” as a status rather than a commitment."
+          ],
+          [
+            "Replied to a Q1 question in Q3 with “just seeing this.”",
+            "Keeps a green status dot active, apparently as a decoy.",
+            "Is easier to reach through {possessive} out-of-office reply, which is notable because {subject} {is} not out of office.",
+            "Has turned the team’s @-mentions into a form of prayer.",
+            "Was last seen in a huddle that ended in March."
           ]
         ]
       },
       meetings: {
         competency: "communication",
-        levels: [
+        summary: [
           [
-            "{Subject} {verb:make} time for live discussion whenever a decision would benefit from broad participation.",
-            "{Possessive} calendar reflects a strong commitment to hearing everyone’s perspective.",
-            "{Subject} {verb:give} routine decisions a consistent forum and a predictable place on the calendar.",
-            "Colleagues can count on {object} to schedule an opportunity for follow-up."
+            "{Subject} {verb:make} room for live discussion whenever a decision could benefit from broader input, which is most of the time.",
+            "{Possessive} calendar reflects a genuine commitment to hearing every perspective, more than once.",
+            "{Subject} {verb:ensure} that no decision is made without the right people in the room, and several of the others.",
+            "Colleagues can always count on {name} to schedule time for follow-up."
           ],
           [
-            "{Subject} {verb:give} a one-line question the full 45 minutes it needs to become a recurring discussion.",
+            "{Subject} {verb:give} every one-line question the full 45 minutes it deserves.",
             "{Subject} {verb:end} each sync with clear ownership of the next sync.",
-            "{Possessive} calendar invites are thorough enough to contain the answer that attendees will spend the meeting looking for.",
-            "{Subject} {has} shortened several meetings by moving the last agenda item to a new one."
+            "{Possessive} invites are so thorough that the answer is usually in the agenda, which attendees discover around minute 40.",
+            "{Subject} {has} shortened several long meetings by moving the remaining agenda items into new ones."
           ],
           [
-            "{Subject} {has} converted a functioning chat channel into a small conference industry.",
-            "{Subject} {verb:give} everyone five minutes back after booking 45 to discuss a question with a yes-or-no answer.",
-            "{Possessive} recurring meeting has a pre-meeting, a debrief, and an archival copy of the original unanswered question.",
-            "The team once resolved an issue without {object}, and the incident now has a standing agenda item."
+            "{Subject} {has} turned a functioning chat channel into a small conference industry.",
+            "{Subject} {verb:give} attendees five minutes back after booking 55 to confirm a yes-or-no question.",
+            "{Possessive} recurring sync now has a pre-sync, a debrief, and a working group that reviews attendance.",
+            "The team once resolved an issue without a meeting, and {name} has scheduled a retrospective to understand how."
+          ]
+        ],
+        bullets: [
+          [
+            "Schedules regular check-ins to keep everyone aligned.",
+            "Prefers to resolve questions live rather than over chat.",
+            "Sends calendar invites promptly and generously.",
+            "Makes sure every stakeholder has a chance to weigh in, and a meeting to do it in.",
+            "Ends meetings with clear next steps, frequently including the next meeting."
+          ],
+          [
+            "Never lets an email do a meeting’s job.",
+            "Has a gift for discovering that a quick question needs a working session.",
+            "Ensures that every decision is discussed thoroughly, repeatedly, and on the record.",
+            "Keeps the team’s calendars full and its afternoons predictable.",
+            "Has made “let’s take this offline” a recurring series."
+          ],
+          [
+            "Booked a meeting to discuss the number of meetings, then a follow-up when it ran long.",
+            "Has been double-booked against {reflexive} three times this quarter.",
+            "Responds to “can I ask a quick question?” with a calendar link.",
+            "Considers a meeting a success if it produces at least two more.",
+            "Treats an empty half hour on a colleague’s calendar as unclaimed territory."
           ]
         ]
       },
       ai: {
         competency: "leadership",
-        levels: [
+        summary: [
           [
-            "{Subject} {verb:look} for ways to bring emerging technology into familiar workflows.",
-            "{Subject} {has} encouraged the department to revisit processes it previously considered complete.",
-            "{Possessive} proposals give stakeholders a common vocabulary for discussing automation.",
-            "Colleagues consult {object} when an existing tool needs a more ambitious roadmap."
+            "{Subject} actively {verb:look} for ways to bring emerging technology into the team’s everyday workflows.",
+            "{Subject} {has} encouraged the department to revisit several processes it had considered finished.",
+            "{Possessive} proposals have given stakeholders a shared vocabulary for discussing automation, and plenty of it.",
+            "Colleagues turn to {name} whenever an existing tool needs a more ambitious roadmap."
           ],
           [
-            "{Subject} {has} made the spreadsheet AI-powered by adding a column labeled “AI-powered.”",
-            "{Subject} {verb:describe} every pilot as a paradigm shift while keeping the previous process available as a backup.",
-            "{Possessive} automation saves enough time to review the output the automation produces.",
-            "{Subject} {verb:bring} a consistent vision to the department, even when the vision changes with the keynote."
+            "{Subject} made the quarterly spreadsheet AI-powered by adding a column labeled “AI.”",
+            "{Subject} {verb:describe} every pilot as a paradigm shift and wisely {verb:keep} the old process running just in case.",
+            "{Possessive} automation work has saved the team enough time to review everything the automation produces.",
+            "{Subject} {verb:bring} a consistent vision to every planning cycle, even as the vision updates with each keynote."
           ],
           [
-            "{Subject} {verb:present} a spreadsheet as an autonomous agent whenever the formulas recalculate without supervision.",
-            "{Possessive} AI strategy freed the team from writing email by putting it in charge of editing longer email.",
-            "{Subject} {has} achieved synergy between three tools that independently send the same incorrect answer.",
-            "Finance asked {object} to quantify the savings, and the model returned a moving account of its own potential."
+            "{Subject} rebranded the team’s spreadsheet as an autonomous agent on the grounds that its formulas recalculate unsupervised.",
+            "{Possessive} AI strategy freed the team from writing emails by putting it in charge of correcting longer ones.",
+            "{Subject} {has} integrated three chatbots that now confidently give customers three different wrong answers.",
+            "When Finance asked {name} to quantify the program’s return, {subject} asked the chatbot, which estimated “significant.”"
+          ]
+        ],
+        bullets: [
+          [
+            "Stays current on industry trends and shares them freely.",
+            "Champions new tools with infectious enthusiasm.",
+            "Frames routine work in terms of its long-term strategic potential.",
+            "Has introduced the team to a number of new terms.",
+            "Is always ready to pilot something."
+          ],
+          [
+            "Has never let the lack of a use case slow down an AI initiative.",
+            "Can describe any tool as an agent, given a slide.",
+            "Is fluent in the vocabulary of transformation.",
+            "Generates a remarkable volume of ideas, some of them unassisted.",
+            "Keeps every proposal future-proof by keeping it about the future."
+          ],
+          [
+            "Described a dropdown menu as “agentic” in a board deck.",
+            "Has asked whether the coffee machine could be “LLM-enabled.”",
+            "Forwards AI meeting summaries without reading them, including the ones that misquote {object}.",
+            "Used a chatbot to write {possessive} self-assessment, which rated {object} “transformational.”",
+            "Has pivoted the team to blockchain, the metaverse, and AI, in that order, without changing the product."
           ]
         ]
       },
       credit: {
         competency: "leadership",
-        levels: [
+        summary: [
           [
-            "{Subject} {verb:represent} the team’s accomplishments clearly in leadership forums.",
-            "{Possessive} proposals regularly uncover opportunities for junior colleagues to take on visible work.",
-            "{Subject} {has} been an active sponsor of projects with growing scope.",
-            "Teams rely on {object} to turn several individual contributions into a single story for executives."
+            "{Subject} {verb:represent} the team’s accomplishments clearly and confidently in leadership forums.",
+            "{Possessive} proposals regularly open up stretch opportunities for junior colleagues.",
+            "{Subject} {has} been an energetic sponsor of projects whose scope continues to grow.",
+            "Leadership relies on {name} to turn many individual contributions into a single, compelling story."
           ],
           [
-            "{Subject} {verb:stay} close enough to a successful project to present it and far enough away to delegate the cleanup.",
-            "{Possessive} proposals create room for junior colleagues to demonstrate capacity they had not budgeted for.",
-            "{Subject} {verb:remember} the team whenever there is follow-up work and the first person singular whenever there is a demo.",
-            "Leadership regularly hears from {object} about milestones that the people doing the work have yet to hear about."
+            "{Subject} {verb:stay} close enough to successful projects to present them and far enough away to delegate the cleanup.",
+            "{Possessive} proposals give junior colleagues the chance to discover capacity they had been saving for weekends.",
+            "{Subject} {verb:say} “we” when discussing follow-up work and “I” when discussing the demo.",
+            "Leadership often hears from {name} about milestones that the people doing the work have not yet reached."
           ],
           [
             "{Subject} {verb:take} full ownership of the slide with the results and {verb:delegate} the slide with the names.",
-            "{Possessive} approach to delegation has allowed the team to enjoy all the responsibility of a promotion without the paperwork.",
-            "{Subject} {has} made individual recognition scalable by assigning its production to the juniors.",
-            "A team win reached {object} on Monday and returned to the team on Tuesday as an expanded scope."
+            "{Subject} {has} pioneered a delegation model in which the team gets the responsibilities of a promotion and {name} gets the promotion.",
+            "A team win reached {name} on Monday and came back to the team on Tuesday as additional scope.",
+            "{Possessive} accomplishments section this cycle is a word-for-word copy of three colleagues’ accomplishments sections."
+          ]
+        ],
+        bullets: [
+          [
+            "Gives leadership a clear, single point of contact for team wins.",
+            "Generously identifies growth opportunities for others.",
+            "Is comfortable presenting the team’s work to senior audiences.",
+            "Thinks big about what a project could become.",
+            "Ensures the team’s work gets visibility at the highest levels."
+          ],
+          [
+            "Is always willing to accept recognition on the team’s behalf.",
+            "Delegates generously, particularly once a project gets difficult.",
+            "Is never far from a successful launch, especially after it has launched.",
+            "Has a talent for making small projects larger and other people’s projects {possessive}.",
+            "Makes sure leadership knows exactly whom to thank."
+          ],
+          [
+            "Has presented the same junior engineer’s project as {possessive} own at three separate all-hands.",
+            "Expanded a one-week bug fix into a two-quarter platform initiative, then reassigned it.",
+            "Removed the contributors slide from the final deck to “keep it tight.”",
+            "Accepted an award for a project {subject} {was} not invited to.",
+            "Refers to the team as “my resources.”"
           ]
         ]
       },
       micro: {
         competency: "leadership",
-        levels: [
+        summary: [
           [
-            "{Subject} {verb:maintain} steady contact with colleagues throughout the assignment.",
-            "{Possessive} willingness to follow up gives stakeholders an unusually current view of the queue.",
-            "{Subject} {verb:keep} the wider group informed whenever ownership changes.",
-            "Teams can rely on {object} to spot work that has gone quiet between milestones."
+            "{Subject} {verb:maintain} close, steady contact with colleagues throughout every assignment.",
+            "{Possessive} follow-ups give stakeholders an unusually current view of the work.",
+            "{Subject} {verb:keep} the wider group informed whenever anything changes, however slightly.",
+            "Teams can count on {name} to notice when work has gone quiet, often within the hour."
           ],
           [
-            "{Subject} {verb:ask} for a progress update while the original assignment is still visible in the notification tray.",
-            "{Possessive} use of Reply All ensures that no stakeholder has to wonder whether someone else saw the reminder.",
-            "{Subject} {verb:monitor} small decisions closely enough for them to qualify as cross-functional work.",
-            "Colleagues appreciate the urgency {subject} {verb:bring} to tasks that {subject} {was} assigning as recently as four minutes ago."
+            "{Subject} {verb:ask} for status updates while the original assignment is still showing in the notification tray.",
+            "{Possessive} use of Reply All ensures that no one ever has to wonder whether everyone saw the reminder.",
+            "{Subject} {verb:monitor} small decisions closely enough to make them cross-functional.",
+            "Colleagues appreciate the urgency {name} brings to tasks {subject} assigned four minutes ago."
           ],
           [
-            "{Subject} {verb:turn} a five-minute task into a four-minute reporting cycle.",
-            "{Possessive} follow-up system can detect a missed deadline several minutes before the work was due.",
-            "{Subject} {verb:reply} all to acknowledge a reply-all thread about reducing email.",
-            "A colleague once finished a task before hearing from {object}, and the incident prompted a review of the notification settings."
+            "{Subject} {has} turned a five-minute task into a four-minute reporting cycle.",
+            "{Possessive} follow-up system can detect a missed deadline several minutes before the work is due.",
+            "{Subject} once replied all to a reply-all thread about reducing reply-all.",
+            "A colleague once finished a task before hearing from {name}, which prompted an audit of the notification settings."
+          ]
+        ],
+        bullets: [
+          [
+            "Checks in frequently to make sure nothing is blocked.",
+            "Keeps all relevant stakeholders copied on important threads.",
+            "Pays close attention to detail at every level of a project.",
+            "Offers guidance at every stage of the work.",
+            "Responds quickly to every project update, including {possessive} own."
+          ],
+          [
+            "Never lets a task get far without a check-in.",
+            "Keeps everyone in the loop, including several people who have asked to be removed from it.",
+            "Takes a hands-on approach to other people’s work.",
+            "Provides detailed feedback on drafts that are still being typed.",
+            "Makes sure no detail is too small for {possessive} attention."
+          ],
+          [
+            "Has asked for an ETA on an ETA.",
+            "Follows up on “Any update?” with “?”",
+            "Asked to be added as an approver on the team’s lunch order.",
+            "Comments on shared documents while they are still being written, starting with the title.",
+            "Has a recurring calendar block titled “Check on everyone.”"
           ]
         ]
       },
       quiet: {
         competency: "execution",
-        levels: [
+        summary: [
           [
-            "{Subject} {verb:bring} a disciplined approach to the boundaries of the workday.",
-            "{Possessive} attention to the assigned scope keeps unnecessary work out of the queue.",
-            "{Subject} {verb:finish} the essentials and {verb:leave} room for the team to manage its priorities.",
-            "The workday with {object} follows a predictable schedule."
+            "{Subject} {verb:bring} real discipline to the boundaries of the workday.",
+            "{Possessive} careful attention to scope keeps extra work out of the queue.",
+            "{Subject} reliably {verb:finish} the essentials and {verb:leave} the rest for the team to prioritize.",
+            "Working with {name} comes with a predictable schedule, especially toward the end of the day."
           ],
           [
-            "{Subject} {verb:demonstrate} impressive consistency by delivering exactly what the ticket says, even when the ticket says very little.",
-            "{Possessive} camera remains off so the rest of the call can focus on the work still being discussed.",
-            "{Subject} {does} {possessive} best work within the published hours and {verb:protect} the minute before five with particular care.",
-            "Colleagues who hope to reach {object} after 4:59 are encouraged to include the request in tomorrow’s planning."
+            "{Subject} {verb:deliver} exactly what the ticket says, even when the ticket says very little.",
+            "{Possessive} camera stays off so the call can focus on everyone else.",
+            "{Subject} {does} {possessive} best work within published hours and {verb:guard} the minute before five with special care.",
+            "Colleagues hoping to reach {name} after 4:59 are encouraged to raise it at tomorrow’s standup."
           ],
           [
-            "{Subject} {verb:leave} at 4:59 with the precision of a system that never misses a deployment window.",
-            "{Possessive} camera has been off long enough to qualify as a long-term hybrid arrangement.",
-            "{Subject} {has} perfected a workload that fits inside the time it takes the status icon to turn yellow.",
-            "Management would gladly give {object} more responsibility if the assignment could arrive before 4:59."
+            "{Subject} {verb:log} off at 4:59 with the precision of a system that has never missed a deployment window.",
+            "{Possessive} camera has been off for so long that the team knows {object} only by {possessive} initials.",
+            "{Subject} {has} perfected a workload that fits entirely inside the time it takes a status icon to turn yellow.",
+            "Management would happily give {name} more responsibility if there were a way to deliver it before 4:59."
+          ]
+        ],
+        bullets: [
+          [
+            "Maintains a healthy work-life balance.",
+            "Delivers what is asked, as written.",
+            "Keeps meetings efficient by contributing only when necessary.",
+            "Is consistent about logging off on time.",
+            "Takes care not to overcommit."
+          ],
+          [
+            "Consistently meets expectations and never exceeds them by accident.",
+            "Never lets ambition interfere with {possessive} work-life balance.",
+            "Brings a calm, measured pace to urgent requests.",
+            "Can always be counted on to be there at 9:00 and at 5:00.",
+            "Has an excellent sense of which tasks are not {possessive} job."
+          ],
+          [
+            "Has a mouse jiggler with a better attendance record than most of the team.",
+            "Has attended every standup this year as a muted initials badge.",
+            "Updated one ticket this quarter, to change the assignee.",
+            "Responds to new requests with a link to {possessive} job description.",
+            "Was first out the door during the fire drill, which colleagues called {possessive} fastest delivery of the year."
           ]
         ]
       },
       code: {
         competency: "execution",
-        levels: [
+        summary: [
           [
-            "{Subject} {verb:design} systems with considerable room for future use cases.",
-            "{Possessive} solutions encourage the team to think beyond the immediate requirements.",
-            "{Subject} {has} invested in infrastructure that will support several possible directions.",
-            "Colleagues turn to {object} when a small change calls for a wider architectural conversation."
+            "{Subject} {verb:design} systems with plenty of room for future use cases.",
+            "{Possessive} solutions encourage the team to think well beyond the immediate requirements.",
+            "{Subject} {has} invested heavily in infrastructure that can support many possible directions.",
+            "Colleagues turn to {name} when a small change calls for a broader architectural conversation."
           ],
           [
             "{Subject} {verb:build} for future scale, including the future scale of the maintenance backlog.",
             "{Possessive} architecture is flexible enough to support several workarounds for the original feature.",
-            "{Subject} {has} made a routine change safer by ensuring that no one can make it without an architecture review.",
-            "The team would reuse more of {possessive} shared library if it could agree on which version the working service depends on."
+            "{Subject} {has} made routine changes safer by ensuring no one can make them without an architecture review.",
+            "The team would reuse more of {possessive} shared library if it could agree on which of its five versions production uses."
           ],
           [
-            "{Subject} {verb:replace} a checkbox with three services and a quarterly conversation about consolidation.",
-            "{Possessive} architecture has achieved horizontal scale by spreading the same outage across six teams.",
-            "{Subject} {has} built a system in which removing an unused feature requires a migration.",
-            "The team asked {object} to fix a bug, and the resulting platform is now taking applications from early adopters."
+            "{Subject} replaced a checkbox with three microservices and an ongoing conversation about consolidation.",
+            "{Possessive} architecture has achieved horizontal scale by distributing the same outage across six teams.",
+            "{Subject} {has} built a system in which removing an unused feature requires a migration plan and a steering committee.",
+            "The team asked {name} to fix a bug, and the resulting platform is now accepting early-access applications."
+          ]
+        ],
+        bullets: [
+          [
+            "Builds with scalability in mind.",
+            "Holds a high bar for technical design.",
+            "Is passionate about choosing the right tool for the job, and about evaluating many tools.",
+            "Anticipates future requirements well in advance.",
+            "Writes thorough design documents."
+          ],
+          [
+            "Has never met a problem that could not be generalized.",
+            "Ensures every feature is ready for millions of users, including the internal admin page.",
+            "Writes code that future engineers will be studying for years.",
+            "Gives every pull request a thorough design rationale, often longer than the change.",
+            "Introduces the team to a promising new framework each quarter."
+          ],
+          [
+            "Wrote a custom framework to avoid learning the existing one.",
+            "Introduced Kubernetes to a static marketing page.",
+            "Has a commit titled “small fix” that touched 214 files.",
+            "Owns a service so critical that no one, including {object}, knows what it does.",
+            "Approved {possessive} own pull request to save reviewers the trouble."
           ]
         ]
       },
       chaos: {
         competency: "execution",
-        levels: [
+        summary: [
           [
             "{Subject} {verb:adapt} quickly when the material is still taking shape.",
-            "{Possessive} presentations create room for stakeholders to respond to ideas as they develop.",
-            "{Subject} {has} remained composed while adjusting timelines to reflect new information.",
-            "The team can turn to {object} when a presentation needs to proceed with incomplete material."
+            "{Possessive} presentations leave plenty of room for stakeholders to respond to ideas as they develop.",
+            "{Subject} {verb:stay} composed while adjusting timelines to reflect new information, which arrives often.",
+            "The team can rely on {name} whenever a presentation needs to go ahead with incomplete material."
           ],
           [
-            "{Subject} {verb:treat} presentation rehearsal as an opportunity best shared with the audience.",
-            "{Possessive} updates keep the department informed about the many things a deadline can mean.",
+            "{Subject} {verb:treat} rehearsal as an experience best shared with the audience.",
+            "{Possessive} status updates keep the department aware of the many things a deadline can mean.",
             "{Subject} {has} a talent for turning a missing slide into a live discovery exercise.",
-            "Stakeholders appreciate the range of explanations {subject} {verb:offer} when an anticipated delivery becomes a revised estimate."
+            "Stakeholders appreciate the range of explanations {name} offers whenever a delivery date becomes a revised estimate."
           ],
           [
-            "{Subject} {verb:begin} the demo by asking whether anyone has a copy of the demo.",
+            "{Subject} opened the quarterly demo by asking whether anyone had a copy of the demo.",
             "{Possessive} most reliable deadline is the one for announcing the next deadline.",
-            "{Subject} {has} demonstrated real-time adaptability by learning the project scope during the executive readout.",
-            "The team gave {object} a template, a reminder, and a dry run, and the resulting presentation was still a surprise."
+            "{Subject} demonstrated real-time adaptability by learning the project scope during the executive readout.",
+            "The team gave {name} a template, a reminder, and a dry run, and the final presentation was still a surprise to everyone, including {object}."
+          ]
+        ],
+        bullets: [
+          [
+            "Thinks well on {possessive} feet.",
+            "Is comfortable with ambiguity.",
+            "Adjusts plans readily as circumstances change.",
+            "Brings energy and spontaneity to presentations.",
+            "Keeps stakeholders informed of revised timelines."
+          ],
+          [
+            "Never lets preparation get in the way of a presentation.",
+            "Is always willing to share an early draft, sometimes during the final review.",
+            "Keeps deadlines flexible.",
+            "Brings a real sense of discovery to {possessive} own slides.",
+            "Approaches every project with a beginner’s mind, even in month six."
+          ],
+          [
+            "Shared {possessive} screen to present and revealed 46 browser tabs and a file named “final_v7_REAL.”",
+            "Has missed the same deadline in three time zones.",
+            "Prepares for client meetings in the lobby on the way to the client meeting.",
+            "Once presented the wrong product to the right customer, with total confidence.",
+            "Uses “circling back” to mean “finding out what this is.”"
           ]
         ]
       }
     };
 
+    // Role lines open the executive summary, so each one introduces the employee by name.
     const roles = {
       manager: [
         [
-          "As a manager, {subject} {verb:give} teams a steady point of contact as priorities change.",
-          "Across teams, {subject} {verb:translate} leadership priorities into work that has an owner and a due date."
+          "As a people manager, {name} has given the team a steady point of contact while priorities shifted.",
+          "{Name} translates leadership priorities into work with a clear owner and a due date.",
+          "{Name} has been a visible, approachable manager who is always ready to hear about the team’s progress."
         ],
         [
-          "As a manager, {subject} {verb:translate} executive certainty into a list of questions for the team.",
-          "{Subject} {has} become a reliable point of contact between people with answers and people with authority."
+          "As a manager, {name} translates executive certainty into a list of questions for the team.",
+          "{Name} has become a dependable bridge between the people with answers and the people with authority.",
+          "{Name} manages up with real skill, and the team looks forward to the downward version."
         ],
         [
-          "As a manager, {subject} {verb:operate} at the precise level where decisions become someone else’s work.",
-          "{Subject} {verb:turn} broad strategic guidance into detailed reporting requirements for people already doing the work."
+          "As a manager, {name} operates at the precise altitude where decisions become someone else’s work.",
+          "{Name} turns broad strategic guidance into detailed reporting requirements for the people already doing the work.",
+          "{Name} holds weekly one-on-ones with every direct report, mostly to ask what to tell {possessive} own manager."
         ]
       ],
       engineer: [
         [
-          "As a senior engineer, {subject} {verb:bring} a long-term perspective to the team’s technical choices.",
-          "{Subject} {verb:serve} as a point of reference when the team needs to understand a system’s history."
+          "As a senior engineer, {name} brings a long-term perspective to the team’s technical choices.",
+          "{Name} is the team’s go-to reference for understanding how its systems came to be.",
+          "{Name} sets a high technical bar and is always happy to explain it at length."
         ],
         [
-          "As a senior engineer, {subject} {has} become the human equivalent of the documentation everyone assumes exists.",
-          "{Subject} {verb:give} the team a longer-term view, particularly when the fix was expected before lunch."
+          "As a senior engineer, {name} has become the living version of the documentation everyone assumes exists.",
+          "{Name} offers the team a long-term view, particularly when the fix was expected before lunch.",
+          "{Name} reviews code with a thoroughness that has made the whole team more patient."
         ],
         [
-          "As a senior engineer, {subject} {verb:help} the team differentiate a design decision from a feature that survived a resignation.",
-          "{Subject} {verb:provide} the kind of technical leadership that begins with “it depends” and ends with a new repository."
+          "As a senior engineer, {name} helps the team tell the difference between a design decision and a bug that survived a resignation.",
+          "{Name} provides the kind of technical leadership that begins with “it depends” and ends with a new repository.",
+          "{Name} is a self-described 10x engineer, a figure colleagues confirm whenever they measure the cleanup."
         ]
       ],
       product: [
         [
-          "In product management, {subject} {verb:bring} competing requests into a shared roadmap.",
-          "{Subject} {verb:give} stakeholders a clear place to discuss how their requests fit into the plan."
+          "As a product manager, {name} brings competing requests together into a single roadmap.",
+          "{Name} gives stakeholders a clear place to discuss how their requests fit into the plan.",
+          "{Name} keeps the customer at the center of every conversation, often by quoting one."
         ],
         [
-          "As a product manager, {subject} {verb:make} the roadmap legible even when the dates are still aspirational.",
-          "{Subject} {verb:give} stakeholders a shared understanding of which priorities are first and which are also first."
+          "As a product manager, {name} keeps the roadmap legible even when the dates are aspirational.",
+          "{Name} gives stakeholders a shared understanding of which priorities come first and which also come first.",
+          "{Name} speaks for the customer, a customer {subject} {has} described in detail and the team has yet to meet."
         ],
         [
-          "As a product manager, {subject} {verb:keep} the roadmap stable by moving the dates instead of the work.",
-          "{Subject} {verb:turn} vague requests into precise commitments for people who weren’t in the room."
+          "As a product manager, {name} keeps the roadmap stable by moving the dates instead of the work.",
+          "{Name} turns vague requests into precise commitments on behalf of people who were not in the room.",
+          "{Name} has shipped more strategy documents than features, and counts the documents as features."
         ]
       ],
       agile: [
         [
-          "As an agile coach, {subject} {verb:help} teams reflect on how they plan and deliver work.",
-          "{Subject} {has} established a regular rhythm for reviewing progress and surfacing obstacles."
+          "As an agile coach, {name} helps teams reflect on how they plan and deliver work.",
+          "{Name} has established a regular rhythm for reviewing progress and surfacing obstacles.",
+          "{Name} keeps the team’s ceremonies running on time and well attended."
         ],
         [
-          "As an agile coach, {subject} {verb:help} the team produce dependable evidence that it is discussing delivery.",
-          "{Subject} {verb:keep} the board in motion even when the work is waiting for a decision."
+          "As an agile coach, {name} helps the team produce reliable evidence that it is discussing delivery.",
+          "{Name} keeps the board moving even while the work waits on a decision.",
+          "{Name} brings a deep, almost spiritual commitment to the estimation process."
         ],
         [
-          "As an agile coach, {subject} {verb:protect} the sprint by giving every interruption its own ceremony.",
-          "{Subject} {has} created a process mature enough to spend an entire retrospective reviewing the previous retrospective."
+          "As an agile coach, {name} protects the sprint by giving every interruption its own ceremony.",
+          "{Name} has built a process mature enough to spend an entire retrospective reviewing the previous retrospective.",
+          "{Name} has increased velocity every sprint by re-pointing the stories."
         ]
       ],
       executive: [
         [
-          "At the executive level, {subject} {verb:give} the organization a visible point of reference for strategy.",
-          "{Subject} {verb:connect} department priorities to the company’s stated goals."
+          "At the executive level, {name} gives the organization a visible point of reference for strategy.",
+          "{Name} connects department priorities to the company’s stated goals.",
+          "{Name} communicates the company vision with energy at every all-hands."
         ],
         [
-          "At the executive level, {subject} {verb:give} teams a direction broad enough to survive subsequent clarification.",
-          "{Subject} {verb:provide} enough strategic guidance for multiple departments to claim alignment."
+          "As an executive, {name} sets a direction broad enough to survive several rounds of clarification.",
+          "{Name} provides enough strategic guidance for multiple departments to claim alignment.",
+          "{Name} is unfailingly optimistic about timelines {subject} will not be working on."
         ],
         [
-          "At the executive level, {subject} {verb:maintain} a helpful distance from the practical consequences of the strategy.",
-          "{Subject} {verb:ask} teams to make bold decisions inside a budget that requires approval for a second monitor."
+          "As an executive, {name} maintains a healthy distance from the practical consequences of the strategy.",
+          "{Name} asks teams to make bold bets inside a budget that requires approval for a second monitor.",
+          "{Name} announced the return-to-office mandate from a beach with excellent Wi-Fi."
         ]
       ],
       sales: [
         [
-          "In growth, {subject} {verb:bring} energy to early conversations with prospective customers.",
-          "{Subject} {verb:communicate} the product’s potential in terms that attract attention."
+          "In growth, {name} brings energy to early conversations with prospective customers.",
+          "{Name} communicates the product’s potential in terms that attract attention.",
+          "{Name} keeps an optimistic, well-stocked pipeline."
         ],
         [
-          "In growth, {subject} {verb:identify} opportunities before the product team has decided whether it sells them.",
-          "{Subject} {verb:keep} the pipeline promising by distinguishing a firm conversation from a firm commitment."
+          "In growth, {name} identifies opportunities before the product team has decided whether it sells them.",
+          "{Name} keeps the forecast exciting by including every conversation that went well.",
+          "{Name} has a gift for telling customers what they want to hear, and engineering has a gift for hearing about it later."
         ],
         [
-          "In growth, {subject} {verb:sell} the roadmap with the confidence of someone who will never have to open it.",
-          "{Subject} {verb:bring} products to market so early that engineering first learns about them from a customer."
+          "In growth, {name} sells the roadmap with the confidence of someone who will never have to open it.",
+          "{Name} brings products to market so early that engineering first hears about them from a customer.",
+          "{Name} closed the quarter’s largest deal by promising a feature the company does not make, in a color it does not offer."
         ]
       ],
       coworker: [
         [
-          "{Subject} {verb:contribute} to the team’s day-to-day work across a range of priorities.",
-          "{Subject} {has} become a familiar point of contact for routine questions about the team’s work."
+          "{Name} contributes to the team’s day-to-day work across a wide range of priorities.",
+          "{Name} has become a familiar point of contact for routine questions about the team.",
+          "{Name} is a consistent, recognizable presence in the team’s channels."
         ],
         [
-          "{Subject} {verb:make} a recognizable contribution to daily operations, even when nobody can name the process it belongs to.",
-          "The office has come to rely on {object} for duties that have yet to appear in a job description."
+          "{Name} makes a recognizable contribution to daily operations, even if no one can name the process it belongs to.",
+          "The office has come to rely on {name} for duties that have yet to appear in any job description.",
+          "{Name} brings a unique perspective to every discussion, including the ones {subject} {was} not part of."
         ],
         [
-          "{Subject} {has} become indispensable to a process the company intends to eliminate in each annual plan.",
-          "{Subject} {verb:provide} continuity between reorganizations, mainly by keeping the same desk in the messaging app."
+          "{Name} has become indispensable to a process the company tries to eliminate in every annual plan.",
+          "{Name} has survived four reorganizations, mostly by being left off the org chart each time.",
+          "{Name} is the team’s most active chat presence, almost entirely in the channel about lunch."
         ]
       ]
     };
 
+    // Competencies without a matching trait are filled from these general bullets.
     const competencies = {
       communication: {
         title: "Communication & Collaboration",
         levels: [
           [
-            "{Subject} {verb:keep} colleagues informed through established channels.",
-            "{Subject} {verb:share} updates in a format colleagues recognize.",
-            "{Possessive} messages give the team a consistent place to look for context."
+            "Keeps colleagues informed through the established channels.",
+            "Shares updates in a format the team recognizes.",
+            "Is approachable and easy to talk to.",
+            "Writes clear, complete messages."
           ],
           [
-            "{Subject} {verb:communicate} enough context for colleagues to know when to request more.",
-            "{Possessive} updates regularly reach people who have been waiting to learn which thread to follow.",
-            "The team generally knows where {subject} {verb:post} updates, which narrows the search considerably."
+            "Communicates just enough context for colleagues to know when to ask for more.",
+            "Posts updates in a reliable location, once the team works out which one it is.",
+            "Is a good listener, especially to {reflexive}.",
+            "Is never at a loss for words, or for more of them."
           ],
           [
-            "{Subject} {verb:keep} stakeholders aligned by sending each department a version of the update it can agree with.",
-            "{Subject} {verb:maintain} several channels for transparency, including two that most of the team cannot access.",
-            "{Possessive} updates are available in chat, email, and the document that still requires permission."
+            "Keeps stakeholders aligned by sending each department a version of the update it will agree with.",
+            "Maintains several channels for transparency, including two that the team cannot access.",
+            "Publishes status updates in chat, email, and a document that requires permission to open.",
+            "Has turned “per my last email” into a complete communication style."
           ]
         ]
       },
@@ -802,19 +1021,22 @@
         title: "Execution & Delivery",
         levels: [
           [
-            "{Subject} {verb:track} commitments through the team’s regular planning cycle.",
-            "{Subject} {verb:give} colleagues advance notice when an assignment needs a revised timeline.",
-            "{Possessive} delivery record reflects steady attention to the team’s stated priorities."
+            "Tracks commitments through the team’s regular planning cycle.",
+            "Gives colleagues advance notice when an assignment needs a new timeline.",
+            "Shows steady attention to the team’s stated priorities.",
+            "Follows established processes carefully."
           ],
           [
-            "{Subject} {verb:deliver} work in a way the dashboard can recognize as progress.",
-            "{Possessive} projects generally reach a milestone, even if the milestone is a new estimate.",
-            "{Subject} {verb:keep} the delivery record up to date by revisiting what counts as delivered."
+            "Delivers work in a form the dashboard recognizes as progress.",
+            "Reliably reaches milestones, even when the milestone is a new estimate.",
+            "Keeps {possessive} delivery record current by revisiting what counts as delivered.",
+            "Has an excellent record of starting things."
           ],
           [
-            "{Subject} {verb:carry} work across quarters with the care normally reserved for company assets.",
-            "{Possessive} project appears on track whenever the dashboard is filtered to show completed tasks.",
-            "{Subject} {verb:maintain} a delivery cadence that gives the next reorganization a fair chance to take credit."
+            "Carries work across quarters with the care normally reserved for company assets.",
+            "Keeps every project on track, provided the dashboard is filtered to completed tasks.",
+            "Maintains a delivery cadence that gives the next reorganization a fair chance to take credit.",
+            "Has a ticket backlog old enough to need its own onboarding guide."
           ]
         ]
       },
@@ -822,19 +1044,22 @@
         title: "Leadership & Innovation",
         levels: [
           [
-            "{Subject} {verb:help} colleagues identify opportunities to improve existing routines.",
-            "{Subject} {has} contributed to conversations about how the team shares ownership.",
-            "{Possessive} suggestions give the department a useful starting point for future planning."
+            "Helps colleagues find opportunities to improve existing routines.",
+            "Contributes to conversations about how the team shares ownership.",
+            "Offers suggestions that give the department a useful starting point for planning.",
+            "Models the company values in team settings."
           ],
           [
-            "{Subject} {verb:take} initiative in areas where a definition of ownership is still being drafted.",
-            "{Possessive} influence is especially visible in projects where everyone has agreed to align later.",
-            "{Subject} {verb:contribute} to a culture in which an idea can make progress well before it acquires an owner."
+            "Takes initiative in areas where ownership is still being defined.",
+            "Exerts the most influence on projects where everyone has agreed to align later.",
+            "Helps ideas make real progress well before they have an owner.",
+            "Leads by example, and the team is still working out what it is an example of."
           ],
           [
-            "{Subject} {verb:help} projects reach strategic importance in time for someone else to run them.",
-            "{Possessive} leadership has made it possible for more people to be consulted on fewer decisions.",
-            "{Subject} {verb:bring} fresh thinking to mature problems by giving each one a new name and a kickoff."
+            "Helps projects reach strategic importance just in time for someone else to run them.",
+            "Has made it possible for more people to be consulted on fewer decisions.",
+            "Brings fresh thinking to old problems by giving each one a new name and a kickoff.",
+            "Has inspired several colleagues to pursue opportunities elsewhere."
           ]
         ]
       }
@@ -842,32 +1067,35 @@
 
     const closings = [
       [
-        "The committee recommends giving {object} further opportunities to work within clearly defined expectations.",
-        "The team would benefit from the same level of continuity in the next review period.",
+        "The committee recommends continued opportunities for {name} to work within clearly defined expectations.",
+        "The team would benefit from a similar level of consistency in the next review period.",
         "Management should continue to support {possessive} distinctive approach to prioritization.",
-        "A future review would benefit from a comparable set of objectives.",
-        "The reviewer recommends retaining the current measures until the department has a full quarter of results."
+        "The reviewer recommends keeping {possessive} current objectives in place for another full cycle.",
+        "{Name} should be encouraged to keep doing exactly what {subject} {has} been doing.",
+        "The reviewer looks forward to seeing how {name} applies this feedback."
       ],
       [
-        "Any team would be fortunate to secure {possessive} full attention.",
-        "The committee recommends giving {object} a larger remit as soon as someone locates the current one.",
-        "Management should consider expanding {possessive} influence to a department equipped to measure it.",
-        "The reviewer would welcome the chance to observe {object} in a role where the outcomes are easier to attribute.",
-        "The next team should ask {object} about availability while the calendar is still open."
+        "Any team would be fortunate to have {possessive} full attention.",
+        "The committee recommends giving {name} a larger remit as soon as someone locates the current one.",
+        "Management should consider moving {possessive} talents to a department better equipped to measure them.",
+        "The reviewer cannot recommend {name} highly enough, and has tried.",
+        "Whoever works with {name} next will learn a great deal.",
+        "The reviewer would welcome the chance to observe {name} in a role where outcomes are easier to attribute."
       ],
       [
-        "The committee recommends a promotion to a level where these behaviors can be described as strategy.",
-        "Management should consider a larger assignment for {object}, preferably one already on the risk register.",
-        "The reviewer endorses a lateral move to whichever department has the most open action items.",
-        "The committee would gladly work with {object} again under separate budgets and reporting lines.",
-        "Please retain this appraisal for the record and forward any questions to the next review cycle."
+        "The committee recommends a promotion to a level where these behaviors can be called strategy.",
+        "Management should consider {name} for a larger assignment, ideally one already on the risk register.",
+        "The reviewer fully supports a lateral move to whichever department has the most open action items.",
+        "The committee would be glad to work with {name} again, under separate budgets and reporting lines.",
+        "Please retain this appraisal for the record and forward any questions to the next review cycle.",
+        "No further feedback at this time, on the advice of Legal."
       ]
     ];
 
     const ratings = [
-      ["Strong Cross-Functional Presence", "Consistently Visible Impact", "Demonstrates Considerable Upside", "Exceeds Baseline Expectations"],
-      ["Exceeds Minimum Attendance Requirements", "Meets Expectations (When Expectations Are Adjusted)", "Consistently Available in Principle", "Performs Within the Available Metrics"],
-      ["Strategically Unmeasurable", "Exceeds Expectations for Escalation", "Provisionally Indispensable", "Rating Deferred to the Next Reorg"]
+      ["Strong Cross-Functional Presence", "Consistently Visible Impact", "Demonstrates Considerable Upside", "Exceeds Baseline Expectations", "Meets Expectations, Consistently"],
+      ["Exceeds Minimum Attendance Requirements", "Meets Expectations (When Expectations Are Adjusted)", "Consistently Available in Principle", "Performs Within the Available Metrics", "Shows Potential, Historically"],
+      ["Strategically Unmeasurable", "Exceeds Expectations for Escalation", "Provisionally Indispensable", "Rating Deferred to the Next Reorg", "Calibrated Off the Curve"]
     ];
 
     const toneOptions = [
@@ -876,15 +1104,18 @@
       ["Maximum Corporate Satire", "A deadpan roast in an official voice."]
     ];
 
+    // Booster phrases follow a dash after any line, so each must read as an appositive.
     const jargon = [
-      "a step toward cross-functional alignment",
-      "an emerging value-creation opportunity",
-      "a promising way to move the needle",
-      "a chance to pick some low-hanging fruit",
-      "a point worth circling back on",
-      "an indicator of operational excellence",
-      "a contribution to the north-star metric",
-      "an input to the strategic realignment"
+      "a meaningful step toward cross-functional alignment",
+      "a genuine value-creation opportunity",
+      "exactly the kind of thing that moves the needle",
+      "low-hanging fruit, harvested at scale",
+      "a learning worth circling back on",
+      "operational excellence in action",
+      "a clear contribution to the north-star metric",
+      "fully aligned with the strategic realignment",
+      "a best-in-class example of doing more with less",
+      "a paradigm shift in the truest sense"
     ];
 
     // A review stores its own input snapshot so individual rerolls keep the original context.
@@ -914,13 +1145,20 @@
       const inReview = new Set(review.lines.map((line) => line.phrase));
       const available = bank.filter((phrase) => !inReview.has(phrase));
       const fresh = available.filter((phrase) => !previousPhrases.has(phrase));
-      return pick(fresh.length ? fresh : available);
+      return pick(fresh.length ? fresh : available.length ? available : bank);
+    }
+
+    // Reviews refer to people by first name, unless the name starts with an honorific.
+    function shortName(name) {
+      const [first] = name.split(/\s+/);
+      return /^(?:mr|mrs|ms|mx|dr|prof)\.?$/i.test(first) ? name : first;
     }
 
     function makeReview(settings, previous, date = new Date()) {
       const { name, pronoun, role, chosenTraits, level, booster } = settings;
       const period = "Q" + (Math.floor(date.getMonth() / 3) + 1) + " " + date.getFullYear();
-      const review = { name, person: pronouns[pronoun], role: roleLabels[role], period, lines: [] };
+      const person = { ...pronouns[pronoun], name: shortName(name) };
+      const review = { name, person, role: roleLabels[role], period, lines: [] };
       const previousPhrases = new Set(previous?.lines.map((line) => line.phrase));
       review.rating = pick(ratings[level].filter((rating) => rating !== previous?.rating));
 
@@ -932,15 +1170,13 @@
       add("summary", roles[role][level]);
       const summaryTraits = chosenTraits.slice(0, chosenTraits.length >= 4 ? 3 : 2);
       for (const trait of summaryTraits) {
-        add("summary", traits[trait].levels[level]);
+        add("summary", traits[trait].summary[level]);
       }
+      // Every selected trait gets a bullet; general bullets keep each competency at two or more.
       for (const id of competencyIds) {
         const matches = chosenTraits.filter((trait) => traits[trait].competency === id);
-        if (matches.length) {
-          for (const trait of matches) add(id, traits[trait].levels[level]);
-        } else {
-          add(id, competencies[id].levels[level]);
-        }
+        for (const trait of matches) add(id, traits[trait].bullets[level]);
+        for (let count = matches.length; count < 2; count++) add(id, competencies[id].levels[level]);
       }
       add("closing", closings[level]);
 
@@ -955,7 +1191,7 @@
 
     function lineText(line, person) {
       const text = personalize(line.phrase, person);
-      return line.jargon ? text.replace(/\.(”?)$/, "$1") + " (" + line.jargon + ")." : text;
+      return line.jargon ? text.replace(/\.(”?)$/, "$1") + " — " + line.jargon + "." : text;
     }
 
     function updateLine(button, line) {
@@ -1108,18 +1344,22 @@
       heading.focus();
     });
 
-    appraisal.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-line]");
-      if (!button) return;
+    function rerollLine(button) {
       const line = activeReview.lines[Number(button.dataset.line)];
       line.phrase = choosePhrase(line.bank, activeReview);
       updateLine(button, line);
       notify("Line updated.");
+    }
+
+    appraisal.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-line]");
+      // A drag that selects text also ends in a click; leave the selection for copying.
+      if (button && window.getSelection().isCollapsed) rerollLine(button);
     });
     appraisal.addEventListener("keydown", (event) => {
       if (!event.target.matches('[role="button"][data-line]') || !["Enter", " "].includes(event.key)) return;
       event.preventDefault();
-      if (!event.repeat) event.target.click();
+      if (!event.repeat) rerollLine(event.target);
     });
 
     document.querySelector("#copy-plain").addEventListener("click", (event) => copyReview("plain", event.currentTarget));
