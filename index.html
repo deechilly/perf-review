@@ -472,6 +472,7 @@
           <p class="prose" id="closing"></p>
         </article>
         <div class="exports">
+          <button class="action" id="copy-link" type="button">Copy link</button>
           <button class="action" id="copy-plain" type="button">Copy plain text</button>
           <button class="action" id="format-toggle" type="button" popovertarget="format-options">Copy for Slack / Teams</button>
           <div class="format-options" id="format-options" popover>
@@ -521,6 +522,9 @@
     // praise with an obvious second reading, then a deadpan roast in an official voice.
     // Summary lines follow the role line, which introduces the employee by name, so they open with
     // a pronoun or another subject. Bullets are review-style fragments with an implied subject.
+    // Shared links record each phrase, rating, and booster phrase by its position in its list, and
+    // each role and trait by its key. Add new phrases at the end of a list; reordering or removing
+    // entries, or renaming keys, changes what existing links show.
     const traits = {
       ghost: {
         competency: "communication",
@@ -1180,16 +1184,24 @@
       return /^(?:mr|mrs|ms|mx|dr|prof)\.?$/i.test(first) ? name : first;
     }
 
-    function makeReview(settings, previous, date = new Date()) {
+    // `saved` replays the choices decoded from a shared link: the period, the rating's position,
+    // each line's phrase position in order, and [line, booster phrase] pairs. Choices it lacks,
+    // or that no longer exist, are picked at random.
+    function makeReview(settings, previous, saved) {
       const { name, pronoun, role, chosenTraits, level, booster } = settings;
-      const period = "Q" + (Math.floor(date.getMonth() / 3) + 1) + " " + date.getFullYear();
+      const date = new Date();
+      const period = saved?.period ?? "Q" + (Math.floor(date.getMonth() / 3) + 1) + " " + date.getFullYear();
       const person = { ...pronouns[pronoun], name: shortName(name) };
-      const review = { name, person, role: roleLabels[role], period, lines: [] };
+      const review = {
+        settings: { ...settings, chosenTraits: [...chosenTraits] },
+        name, person, role: roleLabels[role], period, lines: [], sample: false
+      };
       const previousPhrases = new Set(previous?.lines.map((line) => line.phrase));
-      review.rating = pick(ratings[level].filter((rating) => rating !== previous?.rating));
+      review.rating = ratings[level][saved?.rating] ??
+        pick(ratings[level].filter((rating) => rating !== previous?.rating));
 
       function add(section, bank) {
-        const phrase = choosePhrase(bank, review, previousPhrases);
+        const phrase = bank[saved?.phrases[review.lines.length]] ?? choosePhrase(bank, review, previousPhrases);
         review.lines.push({ section, bank, phrase, jargon: "" });
       }
 
@@ -1206,7 +1218,11 @@
       }
       add("closing", closings[level]);
 
-      if (booster) {
+      if (saved) {
+        for (const [index, choice] of saved.jargon) {
+          if (review.lines[index] && jargon[choice]) review.lines[index].jargon = jargon[choice];
+        }
+      } else if (booster) {
         const summaryLine = pick(review.lines.filter((line) => line.section === "summary"));
         const bullet = pick(review.lines.filter((line) => competencyIds.includes(line.section)));
         summaryLine.jargon = pick(jargon);
@@ -1224,14 +1240,14 @@
       button.textContent = lineText(line, activeReview.person);
     }
 
-    function renderReview(review, isSample = false) {
+    function renderReview(review) {
       activeReview = review;
       heading.textContent = review.name;
       document.querySelector("#memo-role").textContent = review.role;
       document.querySelector("#memo-period").textContent = review.period;
       document.querySelector("#memo-rating").textContent = review.rating;
-      sample.hidden = !isSample;
-      document.querySelector("#preview-reroll").hidden = isSample;
+      sample.hidden = !review.sample;
+      document.querySelector("#preview-reroll").hidden = review.sample;
 
       for (const section of ["summary", ...competencyIds, "closing"]) {
         const container = document.getElementById(section);
@@ -1256,6 +1272,77 @@
         });
         container.replaceChildren(fragment);
       }
+    }
+
+    // A shared link is a query string holding the review's settings plus one base-36 digit per
+    // random choice: `c` is the rating then each line's phrase, and `j` pairs a line with its
+    // booster phrase. Bump `v` when a change would make older links show something else.
+    const linkVersion = "1";
+    const digit = (number) => number.toString(36);
+
+    function encodeReview(review) {
+      const { name, pronoun, role, chosenTraits, level } = review.settings;
+      const params = new URLSearchParams({
+        v: linkVersion, n: name, p: pronoun, r: role, t: chosenTraits.join(","), l: level + 1, q: review.period,
+        c: digit(ratings[level].indexOf(review.rating)) + review.lines.map((line) => digit(line.bank.indexOf(line.phrase))).join("")
+      });
+      const boosted = review.lines.flatMap((line, index) =>
+        line.jargon ? [digit(index) + digit(jargon.indexOf(line.jargon))] : []);
+      if (boosted.length) params.set("j", boosted.join(""));
+      return "?" + params;
+    }
+
+    // Returns null for a link with missing or unknown settings.
+    function decodeReview(search) {
+      const params = new URLSearchParams(search);
+      const name = params.get("n")?.trim().slice(0, 80);
+      const pronoun = params.get("p");
+      const role = params.get("r");
+      const chosenTraits = params.get("t")?.split(",") ?? [];
+      const level = Number(params.get("l")) - 1;
+      const period = params.get("q");
+      const choices = params.get("c") ?? "";
+      const valid = params.get("v") === linkVersion && name &&
+        Object.hasOwn(pronouns, pronoun) && Object.hasOwn(roles, role) &&
+        chosenTraits.length >= 2 && chosenTraits.length <= 5 && new Set(chosenTraits).size === chosenTraits.length &&
+        chosenTraits.every((trait) => Object.hasOwn(traits, trait)) &&
+        [0, 1, 2].includes(level) && /^Q[1-4] \d{4}$/.test(period ?? "") && /^[0-9a-z]*$/.test(choices);
+      if (!valid) return null;
+
+      const pairs = params.get("j")?.match(/[0-9a-z]{2}/g) ?? [];
+      const saved = {
+        period,
+        rating: parseInt(choices[0], 36),
+        phrases: [...choices.slice(1)].map((choice) => parseInt(choice, 36)),
+        jargon: pairs.map(([line, choice]) => [parseInt(line, 36), parseInt(choice, 36)])
+      };
+      return makeReview({ name, pronoun, role, chosenTraits, level, booster: pairs.length > 0 }, null, saved);
+    }
+
+    // Each history entry stores its encoded review, so Back and Forward restore earlier reviews.
+    // The sample keeps a bare URL; Copy link still shares it.
+    function recordReview(review, method) {
+      const search = encodeReview(review);
+      const url = review.sample ? location.pathname + location.hash : search;
+      try {
+        history[method]({ search, sample: review.sample }, "", url);
+      } catch {
+        // Some browsers block history changes on local files; the Copy link button still works.
+      }
+    }
+
+    // Mirrors a review's settings in the form so the next reroll starts from them.
+    function syncForm({ name, pronoun, role, chosenTraits, level, booster }) {
+      employee.value = name;
+      form.elements.pronouns.value = pronoun;
+      form.elements.role.value = role;
+      tone.value = level + 1;
+      form.elements.booster.checked = booster;
+      for (const input of traitInputs) input.checked = chosenTraits.includes(input.value);
+      selectedTraits = [...chosenTraits];
+      updateTraits();
+      updateTone();
+      form.querySelector('[type="submit"]').textContent = "Reroll review";
     }
 
     // Runs a DOM update as a view transition. Each part is [element, name, class]; named parts
@@ -1284,6 +1371,7 @@
     // positions instead of crossfading in place. Blocks matching `changing` also swap content,
     // in reading order.
     const exportRow = document.querySelector(".exports");
+    const changingBlocks = "#appraisal-heading, .meta, .rating, .prose, ul";
     const memoParts = (changing) => [
       [appraisal, "memo"],
       [exportRow, "memo-exports"],
@@ -1343,9 +1431,12 @@
       ].join("\n");
     }
 
-    async function copyReview(format, trigger) {
-      const text = formatReview(activeReview, format);
+    function copyReview(format, trigger) {
       const label = { plain: "Plain text", slack: "Slack format", teams: "Teams format" }[format];
+      copyToClipboard(formatReview(activeReview, format), label, trigger);
+    }
+
+    async function copyToClipboard(text, label, trigger) {
       try {
         await navigator.clipboard.writeText(text);
         notify(label + " copied.");
@@ -1404,7 +1495,8 @@
       }, activeReview);
       // Focus first so any scroll to the preview lands before the transition captures the page.
       heading.focus();
-      transition(() => renderReview(review), memoParts("#appraisal-heading, .meta, .rating, .prose, ul"));
+      transition(() => renderReview(review), memoParts(changingBlocks));
+      recordReview(review, "pushState");
       form.querySelector('[type="submit"]').textContent = "Reroll review";
     });
 
@@ -1417,6 +1509,8 @@
       const block = button.closest("li, p");
       transition(() => updateLine(button, line),
         [...memoParts(), [block, "reroll", block.matches("li") ? "slot" : "swap"]]);
+      // A reroll edits the current review, so it replaces the history entry instead of adding one.
+      recordReview(activeReview, "replaceState");
       notify("Line updated.");
     }
 
@@ -1431,6 +1525,8 @@
       if (!event.repeat) rerollLine(event.target);
     });
 
+    document.querySelector("#copy-link").addEventListener("click", (event) =>
+      copyToClipboard(new URL(encodeReview(activeReview), location.href).href, "Link", event.currentTarget));
     document.querySelector("#copy-plain").addEventListener("click", (event) => copyReview("plain", event.currentTarget));
     for (const format of ["slack", "teams"]) {
       document.querySelector("#copy-" + format).addEventListener("click", () => {
@@ -1442,12 +1538,30 @@
     copyDialog.addEventListener("close", () => copyReturnFocus?.focus());
     document.querySelector("#print-review").addEventListener("click", () => window.print());
 
+    addEventListener("popstate", (event) => {
+      const review = decodeReview(event.state?.search ?? location.search);
+      if (!review) return;
+      review.sample = Boolean(event.state?.sample);
+      if (!review.sample) syncForm(review.settings);
+      transition(() => renderReview(review), memoParts(changingBlocks));
+    });
+
     updateTraits();
     updateTone();
-    renderReview(makeReview({
-      name: "Alex Mercer", pronoun: "they", role: "product", chosenTraits: ["ghost", "meetings"],
-      level: 1, booster: false
-    }), true);
+    const shared = location.search && decodeReview(location.search);
+    if (shared) {
+      syncForm(shared.settings);
+      renderReview(shared);
+    } else {
+      const sampleReview = makeReview({
+        name: "Alex Mercer", pronoun: "they", role: "product", chosenTraits: ["ghost", "meetings"],
+        level: 1, booster: false
+      });
+      sampleReview.sample = true;
+      renderReview(sampleReview);
+      if (location.search) notify("That review link is incomplete, so here is a sample instead.");
+    }
+    recordReview(activeReview, "replaceState");
   </script>
 </body>
 </html>
