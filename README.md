@@ -1,17 +1,9 @@
-# Performance Review Generator
+# Corporate Doublespeak: Modern Peer Review Generator
 
-A small office satire site inspired by the old Dilbert.com performance review generator. Enter a name and answer three questions to get a deadpan appraisal you can copy or print. Submit the same answers again to get a different appraisal structure and fresh wording. Each answer has its own rotating set of lines.
+A standalone satire generator for the remote, hybrid, and allegedly AI-powered workplace. Choose a name, pronouns, and a role, then select two to five flaws and set the ambiguity level. The first traits selected appear in the executive summary, and every selected trait appears in the competency breakdown.
 
-## Run locally
+Open [index.html](index.html) directly in your browser. The sample is interactive on load. Generate a new appraisal, select any sentence or bullet to reroll that line, or use the controls to copy as plain text, copy for Slack or Teams, or print and save as PDF.
 
-Open `index.html` in your browser, or serve the directory with Python:
+The app runs entirely in one HTML file with embedded CSS, JavaScript, and original phrases. It requires no build step, server, external assets, or network connection. Employee information stays in your browser.
 
-```sh
-python3 -m http.server 8000 --bind 127.0.0.1
-```
-
-Visit `http://127.0.0.1:8000`. The site uses plain HTML, CSS, and JavaScript. Answers are processed in the browser and are never sent to a server.
-
-## Inspiration
-
-The [September 2000 BeyondUnreal thread](https://forums.beyondunreal.com/threads/have-a-review-on-yourself.25371/) documents the original generator and includes appraisals that visitors posted. A [2005 discussion](https://jeremy.zawodny.com/blog/archives/005609.html) records a later URL for it. This project is an unofficial tribute with its own questionnaire, interface, and review text.
+The project takes inspiration from the classic Dilbert-era review generator. [Contemporary examples from September 2000](https://forums.beyondunreal.com/threads/have-a-review-on-yourself.25371/) and [a 2005 discussion](https://jeremy.zawodny.com/blog/archives/005609.html) document the original.

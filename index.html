@@ -3,92 +3,1152 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An office satire generator. Answer a few questions and get a performance review that could only have come from HR.">
-  <title>Performance Review Generator | Personnel Office</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="review-snippets.js" defer></script>
-  <script src="review.js" defer></script>
+  <meta name="description" content="A satirical peer review generator for the remote, hybrid, and allegedly AI-powered workplace.">
+  <title>Corporate Doublespeak: Modern Peer Review Generator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182637;
+      --muted: #4d6075;
+      --navy: #111e30;
+      --navy-light: #1c3350;
+      --canvas: #e9eef3;
+      --line: #c8d2dd;
+      --paper: #fffefa;
+      --accent: #155b59;
+      --accent-light: #e5f1ed;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      font-family: system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    [hidden] { display: none !important; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid #25877d; outline-offset: 3px; }
+
+    .shell { width: min(77rem, calc(100% - 3rem)); margin-inline: auto; }
+    .hero {
+      color: #f7fbff;
+      background-color: var(--navy);
+      background-image: linear-gradient(90deg, #111e30 25%, transparent),
+        repeating-linear-gradient(90deg, transparent 0 79px, #a8c8ec15 79px 80px),
+        linear-gradient(110deg, var(--navy), var(--navy-light));
+    }
+    .masthead { border-bottom: 1px solid #ffffff26; }
+    .masthead .shell {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      min-height: 3.75rem;
+      padding-block: .7rem;
+    }
+    .brand { display: flex; align-items: center; gap: .65rem; font-weight: 750; }
+    .brand svg { width: 1.55rem; height: 1.55rem; flex: none; color: #96d4c7; }
+    .classification {
+      color: #b8d4dd;
+      font: 600 .75rem/1.4 var(--mono);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      text-align: right;
+    }
+    .intro { padding-block: clamp(1.8rem, 4vw, 3.3rem) clamp(2.6rem, 5vw, 4.25rem); }
+    .intro h1 {
+      max-width: 15ch;
+      margin: 0;
+      font-size: clamp(2.35rem, 6vw, 4.3rem);
+      line-height: .99;
+      letter-spacing: -.065em;
+    }
+    .intro p { margin: .85rem 0 0; color: #cbd9e7; line-height: 1.5; }
+    .preview-link, .mobile-reroll { display: none; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+      gap: 1.25rem;
+      align-items: start;
+      position: relative;
+      margin-top: -1.35rem;
+    }
+    .panel {
+      min-width: 0;
+      background: #f9fbfd;
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      box-shadow: 0 .35rem 1.25rem #1726380d;
+    }
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem;
+      min-height: 3.3rem;
+      padding: .65rem 1.15rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .panel-title h2 { margin: 0; font-size: 1.05rem; }
+    .panel-title .sample {
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: .2rem .5rem;
+      border-radius: .28rem;
+      font-size: .8125rem;
+      font-weight: 700;
+    }
+    form, .preview { padding: clamp(.85rem, 2.2vw, 1.35rem); }
+    form { display: grid; gap: 1.15rem; }
+    .identity { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+    .field { display: grid; gap: .35rem; min-width: 0; }
+    .field:first-child { grid-column: 1 / -1; }
+    label, legend { font-size: .9rem; font-weight: 700; }
+    input[type="text"], select, textarea {
+      width: 100%;
+      min-width: 0;
+      min-height: 2.65rem;
+      padding: .5rem .65rem;
+      border: 1px solid #a1b1c1;
+      border-radius: .35rem;
+      color: var(--ink);
+      background-color: white;
+    }
+    input::placeholder { color: var(--muted); }
+    select {
+      appearance: none;
+      padding-right: 1.75rem;
+      background-image: linear-gradient(45deg, transparent 50%, #405872 50%),
+        linear-gradient(135deg, #405872 50%, transparent 50%);
+      background-position: right .92rem center, right .65rem center;
+      background-size: .27rem .27rem;
+      background-repeat: no-repeat;
+    }
+    fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+    legend { padding: 0; }
+    .hint { margin: .2rem 0 .55rem; color: var(--muted); font-size: .875rem; line-height: 1.45; }
+    .trait-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .42rem; }
+    .trait {
+      display: flex;
+      align-items: flex-start;
+      gap: .42rem;
+      min-width: 0;
+      padding: .5rem .42rem;
+      border: 1px solid var(--line);
+      border-radius: .35rem;
+      background: white;
+      cursor: pointer;
+      font-size: .875rem;
+      line-height: 1.3;
+    }
+    .trait:has(:checked) { background: var(--accent-light); border-color: #4c8a82; }
+    .trait:has(:disabled) { color: var(--muted); background: #f0f3f6; cursor: default; }
+    input[type="checkbox"] { accent-color: var(--accent); flex: none; width: 1rem; height: 1rem; margin: .1rem 0 0; }
+    .trait small { display: block; margin-top: .19rem; color: var(--muted); font-size: .8125rem; font-weight: 450; }
+    .tone { display: grid; gap: .35rem; }
+    .tone output { display: block; color: var(--accent); font-weight: 700; font-size: .875rem; }
+    .tone input { width: 100%; height: 1.25rem; margin: .15rem 0; accent-color: var(--accent); }
+    .scale { display: flex; justify-content: space-between; color: var(--muted); font: .8125rem var(--mono); }
+    .toggle { display: flex; gap: .55rem; align-items: flex-start; }
+    .form-error { margin: 0; color: #9b2d32; font-size: .875rem; }
+    .action {
+      min-height: 2.65rem;
+      padding: .45rem .7rem;
+      border: 1px solid #a1b1c1;
+      border-radius: .35rem;
+      background: white;
+      color: var(--ink);
+      font-size: .875rem;
+      font-weight: 700;
+    }
+    .action:hover { background: #eaf1f7; }
+    .primary { color: white; background: #174f4e; border-color: #174f4e; font-size: 1rem; }
+    .primary:hover { color: white; background: #103d3d; }
+
+    .preview > .hint { margin-top: 0; }
+    .memo {
+      position: relative;
+      isolation: isolate;
+      overflow-wrap: anywhere;
+      padding: clamp(.9rem, 3.2vw, 2.1rem);
+      border: 1px solid var(--line);
+      border-top: 4px solid #254567;
+      background: var(--paper);
+    }
+    .memo::before {
+      position: absolute;
+      z-index: -1;
+      top: 12rem;
+      right: 1rem;
+      content: "CONFIDENTIAL";
+      color: #243b5415;
+      font: 700 clamp(1.45rem, 5vw, 3.9rem)/1 var(--mono);
+      letter-spacing: .08em;
+      transform: rotate(-13deg);
+      pointer-events: none;
+    }
+    .memo-kicker {
+      margin: 0;
+      color: #334c69;
+      font: 700 .75rem/1.5 var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .memo h3 {
+      margin: .35rem 0 .85rem;
+      font: 700 clamp(1.8rem, 4vw, 2.7rem)/1.05 Georgia, serif;
+      letter-spacing: -.03em;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem 1.3rem;
+      margin: 0;
+      padding-bottom: .8rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .meta dt { color: var(--muted); font-size: .75rem; }
+    .meta dd { margin: .08rem 0 0; font-size: .875rem; font-weight: 700; }
+    .rating { margin: .85rem 0 0; font-size: .875rem; }
+    .rating span {
+      display: inline-block;
+      margin: .2rem .15rem;
+      padding: .2rem .45rem;
+      border-radius: .25rem;
+      color: #154c49;
+      background: var(--accent-light);
+      font-weight: 750;
+    }
+    .memo h4 { margin: 1.05rem 0 .35rem; font-size: .91rem; }
+    .memo h5 { margin: .65rem 0 .18rem; color: #334c69; font-size: .875rem; }
+    .memo p.prose, .memo ul { font: 1.0625rem/1.52 Georgia, serif; }
+    .memo p.prose { margin: 0; }
+    .memo ul { margin: 0; padding-left: 1.15rem; }
+    .memo li + li { margin-top: .22rem; }
+    .line {
+      display: inline;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      border-radius: 0;
+      text-decoration: underline dotted #426d6b88;
+      text-underline-offset: .19em;
+      cursor: pointer;
+    }
+    .line:hover { background: #dfefea; }
+    .line:focus-visible { outline-offset: 2px; }
+    .exports { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .85rem; }
+    .format-menu { position: relative; }
+    .format-menu summary { display: flex; align-items: center; cursor: pointer; list-style: none; }
+    .format-menu summary::-webkit-details-marker { display: none; }
+    .format-options {
+      position: absolute;
+      z-index: 1;
+      display: grid;
+      gap: .28rem;
+      inset: auto 0 .1rem auto;
+      transform: translateY(100%);
+      min-width: 100%;
+      padding: .3rem;
+      border: 1px solid var(--line);
+      border-radius: .35rem;
+      background: white;
+      box-shadow: 0 .3rem 1rem #17263825;
+    }
+    .format-options button { white-space: nowrap; }
+    .toast {
+      position: fixed;
+      z-index: 2;
+      right: 1rem;
+      bottom: 1rem;
+      max-width: calc(100% - 2rem);
+      margin: 0;
+      padding: .75rem .95rem;
+      border-radius: .35rem;
+      background: var(--navy);
+      color: white;
+      box-shadow: 0 .3rem 1.2rem #17263845;
+      font-size: .875rem;
+      pointer-events: none;
+    }
+    .toast:empty { display: none; }
+    dialog {
+      width: min(32rem, calc(100% - 1.5rem));
+      padding: 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: .55rem;
+      color: var(--ink);
+      background: white;
+    }
+    dialog::backdrop { background: #111e3088; }
+    dialog h2 { margin-top: 0; font-size: 1.1rem; }
+    dialog textarea { min-height: 13rem; margin-bottom: .6rem; }
+    dialog form { display: block; padding: 0; }
+    .footer { margin-block: 1.25rem 1.6rem; color: var(--muted); font-size: .875rem; }
+    .footer p { margin: 0; }
+
+    @media (max-width: 60rem) {
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .preview-link {
+        display: inline-block;
+        margin-top: .65rem;
+        color: #b4e8dc;
+        font-size: .875rem;
+        text-underline-offset: .2em;
+      }
+      .mobile-reroll { display: inline-block; }
+    }
+    @media (max-width: 34rem) {
+      .shell { width: calc(100% - 1.35rem); }
+      .masthead .shell { gap: .45rem; }
+      .classification { font-size: .6875rem; }
+      .identity { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 24rem) {
+      .trait-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      :root { color: #101826; background: white; }
+      .hero, .controls, .panel-title, .preview > .hint, .exports, .footer, .toast, dialog { display: none !important; }
+      .shell { width: auto; }
+      .workspace { display: block; margin: 0; }
+      .panel, .memo { border: 0; border-radius: 0; box-shadow: none; background: white; }
+      .preview, .memo { padding: 0; }
+      .memo::before { content: none; }
+      .memo h3 { font-size: 24pt; }
+      .memo h4, .memo h5 { break-after: avoid; }
+      .memo p, .memo li, .meta { break-inside: avoid; }
+      .memo p.prose, .memo ul { font-size: 11pt; }
+      .rating span { padding: 0; background: none; }
+      .line { border: 0; background: none !important; text-decoration: none; }
+    }
+  </style>
 </head>
 <body>
-  <header class="masthead">
-    <div class="site-width brand">
-      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span>Personnel Office</span>
+  <header class="hero">
+    <div class="masthead">
+      <div class="shell">
+        <div class="brand">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M4 3.5h11l5 5v12H4z M15 3.5v5h5 M8 12h8 M8 16h6"/>
+          </svg>
+          <span>Corporate Doublespeak</span>
+        </div>
+        <span class="classification">Confidential HR Portal</span>
+      </div>
+    </div>
+    <div class="shell intro">
+      <h1>Modern Peer Review Generator</h1>
+      <p>Write a suspiciously positive appraisal of life on Slack, on mute, and in meetings.</p>
+      <a class="preview-link" href="#preview-title">View review preview</a>
     </div>
   </header>
 
-  <main class="site-width">
-    <header class="intro">
-      <h1>Performance Review<br>Generator</h1>
-      <p>Turn a few facts about an employee into a suspiciously official performance review.</p>
-    </header>
-
-    <div class="workspace">
-      <section class="panel" aria-labelledby="questionnaire-title">
-        <div class="panel-title">
-          <h2 id="questionnaire-title">Employee questionnaire</h2>
-        </div>
-        <form id="questionnaire">
+  <main class="shell workspace">
+    <section class="panel controls" aria-labelledby="controls-title">
+      <div class="panel-title"><h2 id="controls-title">Review setup</h2></div>
+      <form id="questionnaire">
+        <div class="identity">
           <div class="field">
             <label for="employee">Employee name</label>
-            <input id="employee" name="employee" type="text" placeholder="e.g. Pat Morgan" maxlength="80" required>
+            <input id="employee" name="employee" type="text" placeholder="Alex Mercer" maxlength="80" required>
           </div>
           <div class="field">
-            <label for="delivery">How often does work get finished?</label>
-            <select id="delivery" name="delivery">
-              <option value="early">Ahead of schedule</option>
-              <option value="mostly" selected>Usually on time</option>
-              <option value="late">Eventually</option>
+            <label for="pronouns">Pronouns</label>
+            <select id="pronouns" name="pronouns">
+              <option value="he">He/Him</option>
+              <option value="she">She/Her</option>
+              <option value="they" selected>They/Them</option>
             </select>
           </div>
           <div class="field">
-            <label for="meetings">What happens in meetings?</label>
-            <select id="meetings" name="meetings">
-              <option value="leads">Takes the lead</option>
-              <option value="listens" selected>Listens and takes notes</option>
-              <option value="vanishes">Finds a reason to leave</option>
+            <label for="role">Role / archetype</label>
+            <select id="role" name="role">
+              <option value="manager">Middle Manager</option>
+              <option value="engineer">Senior Engineer / “10x” Dev</option>
+              <option value="product" selected>Product Manager</option>
+              <option value="agile">Agile Coach / Scrum Master</option>
+              <option value="executive">Executive / VP</option>
+              <option value="sales">Sales / Growth Hacker</option>
+              <option value="coworker">General Coworker</option>
             </select>
           </div>
-          <div class="field">
-            <label for="initiative">How much direction is needed?</label>
-            <select id="initiative" name="initiative">
-              <option value="independent">Very little</option>
-              <option value="checkins" selected>A few check-ins</option>
-              <option value="detailed">Detailed instructions</option>
-            </select>
-          </div>
-          <button class="primary" type="submit">Generate review</button>
-        </form>
-        <noscript><p class="no-script">Enable JavaScript to generate a review.</p></noscript>
-      </section>
+        </div>
 
-      <section class="panel result" aria-labelledby="review-title">
-        <div class="panel-title">
-          <h2 id="review-title">Performance appraisal</h2>
-          <span id="example-label">Sample</span>
-        </div>
-        <div class="paper-wrap">
-          <article class="paper" id="appraisal" aria-labelledby="appraisal-heading">
-            <p class="memo-label">Personnel Office / Annual appraisal</p>
-            <h3 id="appraisal-heading" tabindex="-1">Pat Morgan</h3>
-            <div id="review-content">
-              <p>Pat Morgan wrapped up the project on the date eventually selected for the record. The minutes were impartial enough that both sides of a disagreement forwarded the same email as evidence.</p>
-              <p>A short check-in usually gets everyone to agree again on what the assignment entails. The rating was rounded to the nearest available budget.</p>
-            </div>
-            <p class="memo-signoff">For internal circulation</p>
-          </article>
-          <div id="review-actions" class="actions" hidden>
-            <button id="copy-review" type="button">Copy review</button>
-            <button id="print-review" type="button">Print review</button>
+        <fieldset aria-describedby="trait-hint trait-error">
+          <legend>Primary workplace flaws</legend>
+          <p id="trait-hint" class="hint"><span id="trait-count">2 selected</span>. Choose 2 to 5. The first picks lead the summary.</p>
+          <div class="trait-grid" id="trait-grid">
+            <label class="trait"><input type="checkbox" name="trait" value="ghost" checked><span>Chronically Offline / “Deep Work” Ghost<small>Slack stays quiet during focus blocks.</small></span></label>
+            <label class="trait"><input type="checkbox" name="trait" value="meetings" checked><span>Meeting Maximalist<small>A short message becomes a 45-minute sync.</small></span></label>
+            <label class="trait"><input type="checkbox" name="trait" value="ai"><span>Buzzword &amp; AI Evangelist<small>Even the spreadsheet is “AI-powered.”</small></span></label>
+            <label class="trait"><input type="checkbox" name="trait" value="credit"><span>Credit Thief / Scope Creeper<small>Claims the wins and delegates the fallout.</small></span></label>
+            <label class="trait"><input type="checkbox" name="trait" value="micro"><span>Reply-All / Micromanager<small>“Any updates?” four minutes later.</small></span></label>
+            <label class="trait"><input type="checkbox" name="trait" value="quiet"><span>Bare Minimum / Quiet Quitter<small>Camera off and gone at 4:59.</small></span></label>
+            <label class="trait"><input type="checkbox" name="trait" value="code"><span>Over-Engineered / Broken Code<small>Everything scales, including technical debt.</small></span></label>
+            <label class="trait"><input type="checkbox" name="trait" value="chaos"><span>Chaotic &amp; Unprepared<small>Improvises the deck and the deadline.</small></span></label>
           </div>
-          <p id="action-status" class="action-status" role="status"></p>
+          <p id="trait-error" class="form-error" role="alert" hidden></p>
+        </fieldset>
+
+        <div class="tone">
+          <label for="tone">Sabotage / ambiguity level</label>
+          <input type="range" id="tone" name="tone" min="1" max="3" step="1" value="2" aria-valuetext="Classic Double-Entendre" aria-describedby="tone-hint">
+          <div class="scale" aria-hidden="true"><span>1</span><span>2</span><span>3</span></div>
+          <output id="tone-label" for="tone">Classic Double-Entendre</output>
+          <p id="tone-hint" class="hint">Plausible praise with a second reading.</p>
         </div>
-      </section>
-    </div>
+
+        <label class="toggle"><input type="checkbox" name="booster">Inject Extra Corporate Buzzwords</label>
+        <button class="action primary" type="submit">Generate review</button>
+        <noscript><p class="hint">Enable JavaScript to generate a review.</p></noscript>
+      </form>
+    </section>
+
+    <section class="panel result" aria-labelledby="preview-title">
+      <div class="panel-title">
+        <h2 id="preview-title" tabindex="-1">Review preview</h2>
+        <span id="sample-label" class="sample">Sample</span>
+        <button class="action mobile-reroll" id="preview-reroll" type="submit" form="questionnaire" hidden>Reroll review</button>
+      </div>
+      <div class="preview">
+        <p class="hint">Select a sentence or bullet to reroll just that line.</p>
+        <article class="memo" id="appraisal" aria-labelledby="appraisal-heading">
+          <p class="memo-kicker">Official Performance Appraisal</p>
+          <h3 id="appraisal-heading" tabindex="-1">Alex Mercer</h3>
+          <dl class="meta">
+            <div><dt>Role</dt><dd id="memo-role"></dd></div>
+            <div><dt>Review period</dt><dd id="memo-period"></dd></div>
+            <div><dt>Reviewer</dt><dd>Anonymous Peer</dd></div>
+          </dl>
+          <p class="rating"><strong>Overall rating</strong> <span id="memo-rating"></span></p>
+          <h4>Executive summary</h4>
+          <p class="prose" id="summary"></p>
+          <h4>Core competencies</h4>
+          <h5>Communication &amp; Collaboration</h5>
+          <ul id="communication"></ul>
+          <h5>Execution &amp; Delivery</h5>
+          <ul id="execution"></ul>
+          <h5>Leadership &amp; Innovation</h5>
+          <ul id="leadership"></ul>
+          <h4>Closing recommendation</h4>
+          <p class="prose" id="closing"></p>
+        </article>
+        <div class="exports">
+          <button class="action" id="copy-plain" type="button">Copy plain text</button>
+          <details class="format-menu">
+            <summary class="action">Copy for Slack / Teams</summary>
+            <div class="format-options">
+              <button class="action" id="copy-slack" type="button">Copy for Slack</button>
+              <button class="action" id="copy-teams" type="button">Copy for Teams</button>
+            </div>
+          </details>
+          <button class="action" id="print-review" type="button">Print / Save as PDF</button>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer class="site-width footer">
-    <p>An unofficial tribute to the Dilbert-era review generator. Made for office satire.</p>
-  </footer>
+  <footer class="shell footer"><p>Office satire inspired by the Dilbert-era review generator. Runs entirely in your browser.</p></footer>
+  <p class="toast" id="status" role="status" aria-atomic="true"></p>
+  <dialog id="copy-dialog" aria-labelledby="copy-title">
+    <h2 id="copy-title">Copy your review</h2>
+    <p>Use your device’s copy command to copy the selected text.</p>
+    <textarea id="copy-text" aria-label="Review text" readonly></textarea>
+    <form method="dialog"><button class="action" type="submit">Close</button></form>
+  </dialog>
+
+  <script>
+    "use strict";
+
+    const pronouns = {
+      he: { subject: "he", object: "him", possessive: "his", singular: true, is: "is", was: "was", has: "has", does: "does" },
+      she: { subject: "she", object: "her", possessive: "her", singular: true, is: "is", was: "was", has: "has", does: "does" },
+      they: { subject: "they", object: "them", possessive: "their", singular: false, is: "are", was: "were", has: "have", does: "do" }
+    };
+
+    function inflect(verb, singular) {
+      if (!singular) return verb;
+      if (/[^aeiou]y$/.test(verb)) return verb.slice(0, -1) + "ies";
+      if (/(?:s|x|z|ch|sh|o)$/.test(verb)) return verb + "es";
+      return verb + "s";
+    }
+
+    function personalize(template, person) {
+      return template.replace(/\{([A-Za-z]+)(?::([a-z]+))?\}/g, (_, token, verb) => {
+        const key = token.toLowerCase();
+        const word = key === "verb" ? inflect(verb, person.singular) : person[key];
+        return token === key ? word : word[0].toUpperCase() + word.slice(1);
+      });
+    }
+
+    // Each phrase bank orders its variants from subtle to maximum satire.
+    const traits = {
+      ghost: {
+        competency: "communication",
+        levels: [
+          [
+            "{Subject} {verb:protect} long blocks for focused work and {verb:handle} incoming messages in batches.",
+            "{Possessive} chat presence is intentionally measured, with replies reserved for questions that remain open.",
+            "{Subject} {has} set a clear precedent for asynchronous communication across time zones.",
+            "The team has learned to leave enough context for {object} to catch up independently."
+          ],
+          [
+            "{Subject} {has} sent a clear message about the importance of deep work by declining to send one back.",
+            "{Subject} {is} available for urgent requests that still qualify as urgent once the focus block ends.",
+            "{Possessive} focus block is one of the few meetings on the calendar that never gets interrupted.",
+            "Coworkers describe {possessive} availability as asynchronous even by asynchronous standards."
+          ],
+          [
+            "{Subject} {has} reduced Slack interruptions by becoming indistinguishable from a deactivated account.",
+            "{Possessive} “back shortly” status has outlived two team names and a migration to Teams.",
+            "The team would consult {object} on urgent matters if anyone knew which quarter {subject} {was} planning to check Slack.",
+            "{Subject} {verb:keep} notifications off so thoroughly that some colleagues now file requests as oral history."
+          ]
+        ]
+      },
+      meetings: {
+        competency: "communication",
+        levels: [
+          [
+            "{Subject} {verb:make} time for live discussion whenever a decision would benefit from broad participation.",
+            "{Possessive} calendar reflects a strong commitment to hearing everyone’s perspective.",
+            "{Subject} {verb:give} routine decisions a consistent forum and a predictable place on the calendar.",
+            "Colleagues can count on {object} to schedule an opportunity for follow-up."
+          ],
+          [
+            "{Subject} {verb:give} a one-line question the full 45 minutes it needs to become a recurring discussion.",
+            "{Subject} {verb:end} each sync with clear ownership of the next sync.",
+            "{Possessive} calendar invites are thorough enough to contain the answer that attendees will spend the meeting looking for.",
+            "{Subject} {has} shortened several meetings by moving the last agenda item to a new one."
+          ],
+          [
+            "{Subject} {has} converted a functioning chat channel into a small conference industry.",
+            "{Subject} {verb:give} everyone five minutes back after booking 45 to discuss a question with a yes-or-no answer.",
+            "{Possessive} recurring meeting has a pre-meeting, a debrief, and an archival copy of the original unanswered question.",
+            "The team once resolved an issue without {object}, and the incident now has a standing agenda item."
+          ]
+        ]
+      },
+      ai: {
+        competency: "leadership",
+        levels: [
+          [
+            "{Subject} {verb:look} for ways to bring emerging technology into familiar workflows.",
+            "{Subject} {has} encouraged the department to revisit processes it previously considered complete.",
+            "{Possessive} proposals give stakeholders a common vocabulary for discussing automation.",
+            "Colleagues consult {object} when an existing tool needs a more ambitious roadmap."
+          ],
+          [
+            "{Subject} {has} made the spreadsheet AI-powered by adding a column labeled “AI-powered.”",
+            "{Subject} {verb:describe} every pilot as a paradigm shift while keeping the previous process available as a backup.",
+            "{Possessive} automation saves enough time to review the output the automation produces.",
+            "{Subject} {verb:bring} a consistent vision to the department, even when the vision changes with the keynote."
+          ],
+          [
+            "{Subject} {verb:present} a spreadsheet as an autonomous agent whenever the formulas recalculate without supervision.",
+            "{Possessive} AI strategy freed the team from writing email by putting it in charge of editing longer email.",
+            "{Subject} {has} achieved synergy between three tools that independently send the same incorrect answer.",
+            "Finance asked {object} to quantify the savings, and the model returned a moving account of its own potential."
+          ]
+        ]
+      },
+      credit: {
+        competency: "leadership",
+        levels: [
+          [
+            "{Subject} {verb:represent} the team’s accomplishments clearly in leadership forums.",
+            "{Possessive} proposals regularly uncover opportunities for junior colleagues to take on visible work.",
+            "{Subject} {has} been an active sponsor of projects with growing scope.",
+            "Teams rely on {object} to turn several individual contributions into a single story for executives."
+          ],
+          [
+            "{Subject} {verb:stay} close enough to a successful project to present it and far enough away to delegate the cleanup.",
+            "{Possessive} proposals create room for junior colleagues to demonstrate capacity they had not budgeted for.",
+            "{Subject} {verb:remember} the team whenever there is follow-up work and the first person singular whenever there is a demo.",
+            "Leadership regularly hears from {object} about milestones that the people doing the work have yet to hear about."
+          ],
+          [
+            "{Subject} {verb:take} full ownership of the slide with the results and {verb:delegate} the slide with the names.",
+            "{Possessive} approach to delegation has allowed the team to enjoy all the responsibility of a promotion without the paperwork.",
+            "{Subject} {has} made individual recognition scalable by assigning its production to the juniors.",
+            "A team win reached {object} on Monday and returned to the team on Tuesday as an expanded scope."
+          ]
+        ]
+      },
+      micro: {
+        competency: "leadership",
+        levels: [
+          [
+            "{Subject} {verb:maintain} steady contact with colleagues throughout the assignment.",
+            "{Possessive} willingness to follow up gives stakeholders an unusually current view of the queue.",
+            "{Subject} {verb:keep} the wider group informed whenever ownership changes.",
+            "Teams can rely on {object} to spot work that has gone quiet between milestones."
+          ],
+          [
+            "{Subject} {verb:ask} for a progress update while the original assignment is still visible in the notification tray.",
+            "{Possessive} use of Reply All ensures that no stakeholder has to wonder whether someone else saw the reminder.",
+            "{Subject} {verb:monitor} small decisions closely enough for them to qualify as cross-functional work.",
+            "Colleagues appreciate the urgency {subject} {verb:bring} to tasks that {subject} {was} assigning as recently as four minutes ago."
+          ],
+          [
+            "{Subject} {verb:turn} a five-minute task into a four-minute reporting cycle.",
+            "{Possessive} follow-up system can detect a missed deadline several minutes before the work was due.",
+            "{Subject} {verb:reply} all to acknowledge a reply-all thread about reducing email.",
+            "A colleague once finished a task before hearing from {object}, and the incident prompted a review of the notification settings."
+          ]
+        ]
+      },
+      quiet: {
+        competency: "execution",
+        levels: [
+          [
+            "{Subject} {verb:bring} a disciplined approach to the boundaries of the workday.",
+            "{Possessive} attention to the assigned scope keeps unnecessary work out of the queue.",
+            "{Subject} {verb:finish} the essentials and {verb:leave} room for the team to manage its priorities.",
+            "The workday with {object} follows a predictable schedule."
+          ],
+          [
+            "{Subject} {verb:demonstrate} impressive consistency by delivering exactly what the ticket says, even when the ticket says very little.",
+            "{Possessive} camera remains off so the rest of the call can focus on the work still being discussed.",
+            "{Subject} {does} {possessive} best work within the published hours and {verb:protect} the minute before five with particular care.",
+            "Colleagues who hope to reach {object} after 4:59 are encouraged to include the request in tomorrow’s planning."
+          ],
+          [
+            "{Subject} {verb:leave} at 4:59 with the precision of a system that never misses a deployment window.",
+            "{Possessive} camera has been off long enough to qualify as a long-term hybrid arrangement.",
+            "{Subject} {has} perfected a workload that fits inside the time it takes the status icon to turn yellow.",
+            "Management would gladly give {object} more responsibility if the assignment could arrive before 4:59."
+          ]
+        ]
+      },
+      code: {
+        competency: "execution",
+        levels: [
+          [
+            "{Subject} {verb:design} systems with considerable room for future use cases.",
+            "{Possessive} solutions encourage the team to think beyond the immediate requirements.",
+            "{Subject} {has} invested in infrastructure that will support several possible directions.",
+            "Colleagues turn to {object} when a small change calls for a wider architectural conversation."
+          ],
+          [
+            "{Subject} {verb:build} for future scale, including the future scale of the maintenance backlog.",
+            "{Possessive} architecture is flexible enough to support several workarounds for the original feature.",
+            "{Subject} {has} made a routine change safer by ensuring that no one can make it without an architecture review.",
+            "The team would reuse more of {possessive} shared library if it could agree on which version the working service depends on."
+          ],
+          [
+            "{Subject} {verb:replace} a checkbox with three services and a quarterly conversation about consolidation.",
+            "{Possessive} architecture has achieved horizontal scale by spreading the same outage across six teams.",
+            "{Subject} {has} built a system in which removing an unused feature requires a migration.",
+            "The team asked {object} to fix a bug, and the resulting platform is now taking applications from early adopters."
+          ]
+        ]
+      },
+      chaos: {
+        competency: "execution",
+        levels: [
+          [
+            "{Subject} {verb:adapt} quickly when the material is still taking shape.",
+            "{Possessive} presentations create room for stakeholders to respond to ideas as they develop.",
+            "{Subject} {has} remained composed while adjusting timelines to reflect new information.",
+            "The team can turn to {object} when a presentation needs to proceed with incomplete material."
+          ],
+          [
+            "{Subject} {verb:treat} presentation rehearsal as an opportunity best shared with the audience.",
+            "{Possessive} updates keep the department informed about the many things a deadline can mean.",
+            "{Subject} {has} a talent for turning a missing slide into a live discovery exercise.",
+            "Stakeholders appreciate the range of explanations {subject} {verb:offer} when an anticipated delivery becomes a revised estimate."
+          ],
+          [
+            "{Subject} {verb:begin} the demo by asking whether anyone has a copy of the demo.",
+            "{Possessive} most reliable deadline is the one for announcing the next deadline.",
+            "{Subject} {has} demonstrated real-time adaptability by learning the project scope during the executive readout.",
+            "The team gave {object} a template, a reminder, and a dry run, and the resulting presentation was still a surprise."
+          ]
+        ]
+      }
+    };
+
+    const roles = {
+      manager: [
+        [
+          "As a manager, {subject} {verb:give} teams a steady point of contact as priorities change.",
+          "Across teams, {subject} {verb:translate} leadership priorities into work that has an owner and a due date."
+        ],
+        [
+          "As a manager, {subject} {verb:translate} executive certainty into a list of questions for the team.",
+          "{Subject} {has} become a reliable point of contact between people with answers and people with authority."
+        ],
+        [
+          "As a manager, {subject} {verb:operate} at the precise level where decisions become someone else’s work.",
+          "{Subject} {verb:turn} broad strategic guidance into detailed reporting requirements for people already doing the work."
+        ]
+      ],
+      engineer: [
+        [
+          "As a senior engineer, {subject} {verb:bring} a long-term perspective to the team’s technical choices.",
+          "{Subject} {verb:serve} as a point of reference when the team needs to understand a system’s history."
+        ],
+        [
+          "As a senior engineer, {subject} {has} become the human equivalent of the documentation everyone assumes exists.",
+          "{Subject} {verb:give} the team a longer-term view, particularly when the fix was expected before lunch."
+        ],
+        [
+          "As a senior engineer, {subject} {verb:help} the team differentiate a design decision from a feature that survived a resignation.",
+          "{Subject} {verb:provide} the kind of technical leadership that begins with “it depends” and ends with a new repository."
+        ]
+      ],
+      product: [
+        [
+          "In product management, {subject} {verb:bring} competing requests into a shared roadmap.",
+          "{Subject} {verb:give} stakeholders a clear place to discuss how their requests fit into the plan."
+        ],
+        [
+          "As a product manager, {subject} {verb:make} the roadmap legible even when the dates are still aspirational.",
+          "{Subject} {verb:give} stakeholders a shared understanding of which priorities are first and which are also first."
+        ],
+        [
+          "As a product manager, {subject} {verb:keep} the roadmap stable by moving the dates instead of the work.",
+          "{Subject} {verb:turn} vague requests into precise commitments for people who weren’t in the room."
+        ]
+      ],
+      agile: [
+        [
+          "As an agile coach, {subject} {verb:help} teams reflect on how they plan and deliver work.",
+          "{Subject} {has} established a regular rhythm for reviewing progress and surfacing obstacles."
+        ],
+        [
+          "As an agile coach, {subject} {verb:help} the team produce dependable evidence that it is discussing delivery.",
+          "{Subject} {verb:keep} the board in motion even when the work is waiting for a decision."
+        ],
+        [
+          "As an agile coach, {subject} {verb:protect} the sprint by giving every interruption its own ceremony.",
+          "{Subject} {has} created a process mature enough to spend an entire retrospective reviewing the previous retrospective."
+        ]
+      ],
+      executive: [
+        [
+          "At the executive level, {subject} {verb:give} the organization a visible point of reference for strategy.",
+          "{Subject} {verb:connect} department priorities to the company’s stated goals."
+        ],
+        [
+          "At the executive level, {subject} {verb:give} teams a direction broad enough to survive subsequent clarification.",
+          "{Subject} {verb:provide} enough strategic guidance for multiple departments to claim alignment."
+        ],
+        [
+          "At the executive level, {subject} {verb:maintain} a helpful distance from the practical consequences of the strategy.",
+          "{Subject} {verb:ask} teams to make bold decisions inside a budget that requires approval for a second monitor."
+        ]
+      ],
+      sales: [
+        [
+          "In growth, {subject} {verb:bring} energy to early conversations with prospective customers.",
+          "{Subject} {verb:communicate} the product’s potential in terms that attract attention."
+        ],
+        [
+          "In growth, {subject} {verb:identify} opportunities before the product team has decided whether it sells them.",
+          "{Subject} {verb:keep} the pipeline promising by distinguishing a firm conversation from a firm commitment."
+        ],
+        [
+          "In growth, {subject} {verb:sell} the roadmap with the confidence of someone who will never have to open it.",
+          "{Subject} {verb:bring} products to market so early that engineering first learns about them from a customer."
+        ]
+      ],
+      coworker: [
+        [
+          "{Subject} {verb:contribute} to the team’s day-to-day work across a range of priorities.",
+          "{Subject} {has} become a familiar point of contact for routine questions about the team’s work."
+        ],
+        [
+          "{Subject} {verb:make} a recognizable contribution to daily operations, even when nobody can name the process it belongs to.",
+          "The office has come to rely on {object} for duties that have yet to appear in a job description."
+        ],
+        [
+          "{Subject} {has} become indispensable to a process the company intends to eliminate in each annual plan.",
+          "{Subject} {verb:provide} continuity between reorganizations, mainly by keeping the same desk in the messaging app."
+        ]
+      ]
+    };
+
+    const competencies = {
+      communication: {
+        title: "Communication & Collaboration",
+        levels: [
+          [
+            "{Subject} {verb:keep} colleagues informed through established channels.",
+            "{Subject} {verb:share} updates in a format colleagues recognize.",
+            "{Possessive} messages give the team a consistent place to look for context."
+          ],
+          [
+            "{Subject} {verb:communicate} enough context for colleagues to know when to request more.",
+            "{Possessive} updates regularly reach people who have been waiting to learn which thread to follow.",
+            "The team generally knows where {subject} {verb:post} updates, which narrows the search considerably."
+          ],
+          [
+            "{Subject} {verb:keep} stakeholders aligned by sending each department a version of the update it can agree with.",
+            "{Subject} {verb:maintain} several channels for transparency, including two that most of the team cannot access.",
+            "{Possessive} updates are available in chat, email, and the document that still requires permission."
+          ]
+        ]
+      },
+      execution: {
+        title: "Execution & Delivery",
+        levels: [
+          [
+            "{Subject} {verb:track} commitments through the team’s regular planning cycle.",
+            "{Subject} {verb:give} colleagues advance notice when an assignment needs a revised timeline.",
+            "{Possessive} delivery record reflects steady attention to the team’s stated priorities."
+          ],
+          [
+            "{Subject} {verb:deliver} work in a way the dashboard can recognize as progress.",
+            "{Possessive} projects generally reach a milestone, even if the milestone is a new estimate.",
+            "{Subject} {verb:keep} the delivery record up to date by revisiting what counts as delivered."
+          ],
+          [
+            "{Subject} {verb:carry} work across quarters with the care normally reserved for company assets.",
+            "{Possessive} project appears on track whenever the dashboard is filtered to show completed tasks.",
+            "{Subject} {verb:maintain} a delivery cadence that gives the next reorganization a fair chance to take credit."
+          ]
+        ]
+      },
+      leadership: {
+        title: "Leadership & Innovation",
+        levels: [
+          [
+            "{Subject} {verb:help} colleagues identify opportunities to improve existing routines.",
+            "{Subject} {has} contributed to conversations about how the team shares ownership.",
+            "{Possessive} suggestions give the department a useful starting point for future planning."
+          ],
+          [
+            "{Subject} {verb:take} initiative in areas where a definition of ownership is still being drafted.",
+            "{Possessive} influence is especially visible in projects where everyone has agreed to align later.",
+            "{Subject} {verb:contribute} to a culture in which an idea can make progress well before it acquires an owner."
+          ],
+          [
+            "{Subject} {verb:help} projects reach strategic importance in time for someone else to run them.",
+            "{Possessive} leadership has made it possible for more people to be consulted on fewer decisions.",
+            "{Subject} {verb:bring} fresh thinking to mature problems by giving each one a new name and a kickoff."
+          ]
+        ]
+      }
+    };
+
+    const closings = [
+      [
+        "The committee recommends giving {object} further opportunities to work within clearly defined expectations.",
+        "The team would benefit from the same level of continuity in the next review period.",
+        "Management should continue to support {possessive} distinctive approach to prioritization.",
+        "A future review would benefit from a comparable set of objectives.",
+        "The reviewer recommends retaining the current measures until the department has a full quarter of results."
+      ],
+      [
+        "Any team would be fortunate to secure {possessive} full attention.",
+        "The committee recommends giving {object} a larger remit as soon as someone locates the current one.",
+        "Management should consider expanding {possessive} influence to a department equipped to measure it.",
+        "The reviewer would welcome the chance to observe {object} in a role where the outcomes are easier to attribute.",
+        "The next team should ask {object} about availability while the calendar is still open."
+      ],
+      [
+        "The committee recommends a promotion to a level where these behaviors can be described as strategy.",
+        "Management should consider a larger assignment for {object}, preferably one already on the risk register.",
+        "The reviewer endorses a lateral move to whichever department has the most open action items.",
+        "The committee would gladly work with {object} again under separate budgets and reporting lines.",
+        "Please retain this appraisal for the record and forward any questions to the next review cycle."
+      ]
+    ];
+
+    const ratings = [
+      ["Strong Cross-Functional Presence", "Consistently Visible Impact", "Demonstrates Considerable Upside", "Exceeds Baseline Expectations"],
+      ["Exceeds Minimum Attendance Requirements", "Meets Expectations (When Expectations Are Adjusted)", "Consistently Available in Principle", "Performs Within the Available Metrics"],
+      ["Strategically Unmeasurable", "Exceeds Expectations for Escalation", "Provisionally Indispensable", "Rating Deferred to the Next Reorg"]
+    ];
+
+    const toneOptions = [
+      ["Subtle HR-Safe", "Polished praise with a quiet reservation."],
+      ["Classic Double-Entendre", "Plausible praise with a second reading."],
+      ["Maximum Corporate Satire", "A deadpan roast in an official voice."]
+    ];
+
+    const jargon = [
+      "a step toward cross-functional alignment",
+      "an emerging value-creation opportunity",
+      "a promising way to move the needle",
+      "a chance to pick some low-hanging fruit",
+      "a point worth circling back on",
+      "an indicator of operational excellence",
+      "a contribution to the north-star metric",
+      "an input to the strategic realignment"
+    ];
+
+    // A review stores its own input snapshot so individual rerolls keep the original context.
+    const form = document.querySelector("#questionnaire");
+    const employee = document.querySelector("#employee");
+    const traitInputs = [...form.querySelectorAll('[name="trait"]')];
+    const tone = document.querySelector("#tone");
+    const appraisal = document.querySelector("#appraisal");
+    const heading = document.querySelector("#appraisal-heading");
+    const sample = document.querySelector("#sample-label");
+    const status = document.querySelector("#status");
+    const copyDialog = document.querySelector("#copy-dialog");
+    const copyText = document.querySelector("#copy-text");
+    const formats = document.querySelector(".format-menu");
+    const roleLabels = Object.fromEntries([...form.elements.role.options].map((option) => [option.value, option.text]));
+    const competencyIds = Object.keys(competencies);
+    let selectedTraits = traitInputs.filter((input) => input.checked).map((input) => input.value);
+    let activeReview;
+    let toastTimer;
+    let copyReturnFocus;
+
+    function pick(options) {
+      return options[Math.floor(Math.random() * options.length)];
+    }
+
+    function choosePhrase(bank, review, previousPhrases = new Set()) {
+      const inReview = new Set(review.lines.map((line) => line.phrase));
+      const available = bank.filter((phrase) => !inReview.has(phrase));
+      const fresh = available.filter((phrase) => !previousPhrases.has(phrase));
+      return pick(fresh.length ? fresh : available);
+    }
+
+    function makeReview(settings, previous, date = new Date()) {
+      const { name, pronoun, role, chosenTraits, level, booster } = settings;
+      const period = "Q" + (Math.floor(date.getMonth() / 3) + 1) + " " + date.getFullYear();
+      const review = { name, person: pronouns[pronoun], role: roleLabels[role], period, lines: [] };
+      const previousPhrases = new Set(previous?.lines.map((line) => line.phrase));
+      review.rating = pick(ratings[level].filter((rating) => rating !== previous?.rating));
+
+      function add(section, bank) {
+        const phrase = choosePhrase(bank, review, previousPhrases);
+        review.lines.push({ section, bank, phrase, jargon: "" });
+      }
+
+      add("summary", roles[role][level]);
+      const summaryTraits = chosenTraits.slice(0, chosenTraits.length >= 4 ? 3 : 2);
+      for (const trait of summaryTraits) {
+        add("summary", traits[trait].levels[level]);
+      }
+      for (const id of competencyIds) {
+        const matches = chosenTraits.filter((trait) => traits[trait].competency === id);
+        if (matches.length) {
+          for (const trait of matches) add(id, traits[trait].levels[level]);
+        } else {
+          add(id, competencies[id].levels[level]);
+        }
+      }
+      add("closing", closings[level]);
+
+      if (booster) {
+        const summaryLine = pick(review.lines.filter((line) => line.section === "summary"));
+        const bullet = pick(review.lines.filter((line) => competencyIds.includes(line.section)));
+        summaryLine.jargon = pick(jargon);
+        bullet.jargon = pick(jargon.filter((phrase) => phrase !== summaryLine.jargon));
+      }
+      return review;
+    }
+
+    function lineText(line, person) {
+      const text = personalize(line.phrase, person);
+      return line.jargon ? text.replace(/\.(”?)$/, "$1") + " (" + line.jargon + ")." : text;
+    }
+
+    function updateLine(button, line) {
+      button.textContent = lineText(line, activeReview.person);
+    }
+
+    function renderReview(review, isSample = false) {
+      activeReview = review;
+      heading.textContent = review.name;
+      document.querySelector("#memo-role").textContent = review.role;
+      document.querySelector("#memo-period").textContent = review.period;
+      document.querySelector("#memo-rating").textContent = review.rating;
+      sample.hidden = !isSample;
+      document.querySelector("#preview-reroll").hidden = isSample;
+
+      for (const section of ["summary", ...competencyIds, "closing"]) {
+        const container = document.getElementById(section);
+        const fragment = document.createDocumentFragment();
+        review.lines.forEach((line, index) => {
+          if (line.section !== section) return;
+          const button = document.createElement("span");
+          button.tabIndex = 0;
+          button.setAttribute("role", "button");
+          button.className = "line";
+          button.dataset.line = index;
+          button.title = "Reroll this line";
+          updateLine(button, line);
+          if (competencyIds.includes(section)) {
+            const item = document.createElement("li");
+            item.append(button);
+            fragment.append(item);
+          } else {
+            if (fragment.childNodes.length) fragment.append(" ");
+            fragment.append(button);
+          }
+        });
+        container.replaceChildren(fragment);
+      }
+    }
+
+    function notify(message) {
+      clearTimeout(toastTimer);
+      status.textContent = message;
+      toastTimer = setTimeout(() => { status.textContent = ""; }, 3200);
+    }
+
+    function updateTraits() {
+      const count = selectedTraits.length;
+      document.querySelector("#trait-count").textContent = count + " selected";
+      for (const input of traitInputs) input.disabled = count >= 5 && !input.checked;
+      if (count >= 2) document.querySelector("#trait-error").hidden = true;
+    }
+
+    function updateTone() {
+      const [label, hint] = toneOptions[Number(tone.value) - 1];
+      document.querySelector("#tone-label").textContent = label;
+      document.querySelector("#tone-hint").textContent = hint;
+      tone.setAttribute("aria-valuetext", label);
+    }
+
+    function formatReview(review, format) {
+      const marker = format === "slack" ? "*" : format === "teams" ? "**" : "";
+      const quote = marker ? "> " : "";
+      const label = (value) => marker + value + marker;
+      const lines = (section) => review.lines.filter((line) => line.section === section)
+        .map((line) => lineText(line, review.person));
+      return [
+        label("Official Performance Appraisal"),
+        label("Employee") + "  " + review.name,
+        label("Role") + "  " + review.role,
+        label("Review period") + "  " + review.period,
+        label("Reviewer") + "  Anonymous Peer",
+        label("Overall rating") + "  " + review.rating,
+        "",
+        label("Executive Summary"),
+        quote + lines("summary").join(" "),
+        "",
+        label("Core Competencies"),
+        ...competencyIds.flatMap((id) => [
+          label(competencies[id].title),
+          ...lines(id).map((line) => "• " + line)
+        ]),
+        "",
+        label("Closing Recommendation"),
+        quote + lines("closing").join(" ")
+      ].join("\n");
+    }
+
+    async function copyReview(format, trigger) {
+      const text = formatReview(activeReview, format);
+      const label = { plain: "Plain text", slack: "Slack format", teams: "Teams format" }[format];
+      try {
+        await navigator.clipboard.writeText(text);
+        notify(label + " copied.");
+        return;
+      } catch {
+        // The copy dialog also works when clipboard access is unavailable on a local file.
+      }
+
+      copyReturnFocus = trigger;
+      copyText.value = text;
+      copyDialog.showModal();
+      copyText.focus();
+      copyText.select();
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch {
+        // Leave the formatted text selected for manual copying.
+      }
+      if (copied) {
+        copyDialog.close();
+        notify(label + " copied.");
+      }
+    }
+
+    document.querySelector("#trait-grid").addEventListener("change", ({ target }) => {
+      if (target.checked) selectedTraits.push(target.value);
+      else selectedTraits = selectedTraits.filter((trait) => trait !== target.value);
+      updateTraits();
+    });
+
+    tone.addEventListener("input", updateTone);
+    employee.addEventListener("input", () => employee.setCustomValidity(""));
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = employee.value.trim();
+      if (!name) {
+        employee.setCustomValidity("Enter an employee name.");
+        employee.reportValidity();
+        return;
+      }
+
+      if (selectedTraits.length < 2 || selectedTraits.length > 5) {
+        const error = document.querySelector("#trait-error");
+        error.textContent = "Choose 2 to 5 workplace flaws.";
+        error.hidden = false;
+        traitInputs[0].focus();
+        return;
+      }
+
+      const review = makeReview({
+        name, pronoun: form.elements.pronouns.value, role: form.elements.role.value,
+        chosenTraits: selectedTraits, level: Number(tone.value) - 1,
+        booster: form.elements.booster.checked
+      }, activeReview);
+      renderReview(review);
+      form.querySelector('[type="submit"]').textContent = "Reroll review";
+      heading.focus();
+    });
+
+    appraisal.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-line]");
+      if (!button) return;
+      const line = activeReview.lines[Number(button.dataset.line)];
+      line.phrase = choosePhrase(line.bank, activeReview);
+      updateLine(button, line);
+      notify("Line updated.");
+    });
+    appraisal.addEventListener("keydown", (event) => {
+      if (!event.target.matches('[role="button"][data-line]') || !["Enter", " "].includes(event.key)) return;
+      event.preventDefault();
+      if (!event.repeat) event.target.click();
+    });
+
+    document.querySelector("#copy-plain").addEventListener("click", (event) => copyReview("plain", event.currentTarget));
+    for (const format of ["slack", "teams"]) {
+      document.querySelector("#copy-" + format).addEventListener("click", () => {
+        const trigger = formats.querySelector("summary");
+        formats.open = false;
+        trigger.focus();
+        copyReview(format, trigger);
+      });
+    }
+    copyDialog.addEventListener("close", () => copyReturnFocus?.focus());
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && formats.open) {
+        formats.open = false;
+        formats.querySelector("summary").focus();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (formats.open && !formats.contains(event.target)) formats.open = false;
+    });
+    document.querySelector("#print-review").addEventListener("click", () => window.print());
+
+    updateTraits();
+    updateTone();
+    renderReview(makeReview({
+      name: "Alex Mercer", pronoun: "they", role: "product", chosenTraits: ["ghost", "meetings"],
+      level: 1, booster: false
+    }), true);
+  </script>
 </body>
 </html>
