@@ -247,22 +247,29 @@
     .line:hover { background: #dfefea; }
     .line:focus-visible { outline-offset: 2px; }
     .exports { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .85rem; }
-    .format-menu { position: relative; }
-    .format-menu summary { display: flex; align-items: center; cursor: pointer; list-style: none; }
-    .format-menu summary::-webkit-details-marker { display: none; }
+    #format-toggle { anchor-name: --format-toggle; }
     .format-options {
-      position: absolute;
-      z-index: 1;
-      display: grid;
       gap: .28rem;
-      inset: auto 0 .1rem auto;
-      transform: translateY(100%);
-      min-width: 100%;
       padding: .3rem;
       border: 1px solid var(--line);
       border-radius: .35rem;
       background: white;
       box-shadow: 0 .3rem 1rem #17263825;
+      transition: opacity .15s, translate .15s, display .15s allow-discrete, overlay .15s allow-discrete;
+    }
+    .format-options:popover-open { display: grid; }
+    .format-options:not(:popover-open) { opacity: 0; translate: 0 -.25rem; }
+    @starting-style { .format-options:popover-open { opacity: 0; translate: 0 -.25rem; } }
+    /* Without anchor positioning, the popover keeps the browser's centered placement. */
+    @supports (position-area: block-end) {
+      .format-options {
+        inset: auto;
+        margin: .3rem 0;
+        min-width: anchor-size(width);
+        position-anchor: --format-toggle;
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-block, flip-inline;
+      }
     }
     .format-options button { white-space: nowrap; }
     .toast {
@@ -279,8 +286,10 @@
       box-shadow: 0 .3rem 1.2rem #17263845;
       font-size: .875rem;
       pointer-events: none;
+      transition: opacity .2s, translate .2s;
     }
     .toast:empty { display: none; }
+    @starting-style { .toast { opacity: 0; translate: 0 .5rem; } }
     dialog {
       width: min(32rem, calc(100% - 1.5rem));
       padding: 1.1rem;
@@ -295,6 +304,24 @@
     dialog form { display: block; padding: 0; }
     .footer { margin-block: 1.25rem 1.6rem; color: var(--muted); font-size: .875rem; }
     .footer p { margin: 0; }
+
+    /* View transitions. Script names memo blocks for each transition so they move on their own;
+       "swap" blocks also fade out and rise back in, and "slot" blocks roll like a slot-machine reel. */
+    ::view-transition-group(*) { animation-duration: .32s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+    ::view-transition-old(*.swap) { animation: .16s ease-in both vt-fade-out; }
+    ::view-transition-new(*.swap) { animation: .34s cubic-bezier(.2, .7, .2, 1) both vt-rise; }
+    /* Clip only vertically so the reel stays in its row and the list marker stays visible. */
+    ::view-transition-image-pair(*.slot) { clip-path: inset(0 -100vw); }
+    ::view-transition-old(*.slot) { animation: .2s ease-in both vt-roll-out; }
+    ::view-transition-new(*.slot) { animation: .32s cubic-bezier(.25, .9, .3, 1.15) both vt-roll-in; }
+    @keyframes vt-fade-out { to { opacity: 0; } }
+    @keyframes vt-rise { from { opacity: 0; translate: 0 .5rem; } }
+    @keyframes vt-roll-out { to { opacity: 0; translate: 0 -100%; } }
+    @keyframes vt-roll-in { from { opacity: 0; translate: 0 100%; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .format-options, .toast { transition: none; }
+    }
 
     @media (max-width: 60rem) {
       .workspace { grid-template-columns: minmax(0, 1fr); }
@@ -446,13 +473,11 @@
         </article>
         <div class="exports">
           <button class="action" id="copy-plain" type="button">Copy plain text</button>
-          <details class="format-menu">
-            <summary class="action">Copy for Slack / Teams</summary>
-            <div class="format-options">
-              <button class="action" id="copy-slack" type="button">Copy for Slack</button>
-              <button class="action" id="copy-teams" type="button">Copy for Teams</button>
-            </div>
-          </details>
+          <button class="action" id="format-toggle" type="button" popovertarget="format-options">Copy for Slack / Teams</button>
+          <div class="format-options" id="format-options" popover>
+            <button class="action" id="copy-slack" type="button">Copy for Slack</button>
+            <button class="action" id="copy-teams" type="button">Copy for Teams</button>
+          </div>
           <button class="action" id="print-review" type="button">Print / Save as PDF</button>
         </div>
       </div>
@@ -461,16 +486,14 @@
 
   <footer class="shell footer"><p>Office satire inspired by the Dilbert-era review generator. Runs entirely in your browser.</p></footer>
   <p class="toast" id="status" role="status" aria-atomic="true"></p>
-  <dialog id="copy-dialog" aria-labelledby="copy-title">
+  <dialog id="copy-dialog" aria-labelledby="copy-title" closedby="any">
     <h2 id="copy-title">Copy your review</h2>
     <p>Use your device’s copy command to copy the selected text.</p>
     <textarea id="copy-text" aria-label="Review text" readonly></textarea>
     <form method="dialog"><button class="action" type="submit">Close</button></form>
   </dialog>
 
-  <script>
-    "use strict";
-
+  <script type="module">
     const pronouns = {
       he: { subject: "he", object: "him", possessive: "his", reflexive: "himself", singular: true, is: "is", was: "was", has: "has", does: "does" },
       she: { subject: "she", object: "her", possessive: "her", reflexive: "herself", singular: true, is: "is", was: "was", has: "has", does: "does" },
@@ -1129,13 +1152,16 @@
     const status = document.querySelector("#status");
     const copyDialog = document.querySelector("#copy-dialog");
     const copyText = document.querySelector("#copy-text");
-    const formats = document.querySelector(".format-menu");
+    const formatToggle = document.querySelector("#format-toggle");
+    const formatMenu = document.querySelector("#format-options");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const roleLabels = Object.fromEntries([...form.elements.role.options].map((option) => [option.value, option.text]));
     const competencyIds = Object.keys(competencies);
     let selectedTraits = traitInputs.filter((input) => input.checked).map((input) => input.value);
     let activeReview;
     let toastTimer;
     let copyReturnFocus;
+    let activeTransition;
 
     function pick(options) {
       return options[Math.floor(Math.random() * options.length)];
@@ -1231,6 +1257,43 @@
         container.replaceChildren(fragment);
       }
     }
+
+    // Runs a DOM update as a view transition. Each part is [element, name, class]; named parts
+    // animate on their own and the class picks the CSS animation. Browsers without the API,
+    // and visitors who prefer reduced motion, get the update immediately.
+    function transition(update, parts) {
+      if (!document.startViewTransition || reducedMotion.matches) return update();
+      clearTransitionParts();
+      for (const [element, name, kind] of parts) {
+        element.style.viewTransitionName = name;
+        element.style.viewTransitionClass = kind || "none";
+        element.dataset.transitionPart = "";
+      }
+      const current = activeTransition = document.startViewTransition(update);
+      current.finished.finally(() => { if (activeTransition === current) clearTransitionParts(); });
+    }
+
+    function clearTransitionParts() {
+      for (const element of document.querySelectorAll("[data-transition-part]")) {
+        element.style.viewTransitionName = element.style.viewTransitionClass = "";
+        delete element.dataset.transitionPart;
+      }
+    }
+
+    // Naming every memo block, and the export row below it, lets blocks glide to their new
+    // positions instead of crossfading in place. Blocks matching `changing` also swap content,
+    // in reading order.
+    const exportRow = document.querySelector(".exports");
+    const memoParts = (changing) => [
+      [appraisal, "memo"],
+      [exportRow, "memo-exports"],
+      ...[...appraisal.children].map((block, index) =>
+        [block, "memo-" + index, changing && block.matches(changing) ? "swap" : ""])
+    ];
+    const stagger = document.createElement("style");
+    stagger.textContent = [...appraisal.children].map((_, index) =>
+      `::view-transition-new(memo-${index}.swap) { animation-delay: ${index * 25}ms; }`).join("\n");
+    document.head.append(stagger);
 
     function notify(message) {
       clearTimeout(toastTimer);
@@ -1339,15 +1402,21 @@
         chosenTraits: selectedTraits, level: Number(tone.value) - 1,
         booster: form.elements.booster.checked
       }, activeReview);
-      renderReview(review);
-      form.querySelector('[type="submit"]').textContent = "Reroll review";
+      // Focus first so any scroll to the preview lands before the transition captures the page.
       heading.focus();
+      transition(() => renderReview(review), memoParts("#appraisal-heading, .meta, .rating, .prose, ul"));
+      form.querySelector('[type="submit"]').textContent = "Reroll review";
     });
 
+    // Bullets roll like a reel. A summary sentence can wrap across lines, which view transitions
+    // cannot capture on its own, so its whole paragraph swaps instead. The rerolled block's
+    // entry comes last so it replaces the paragraph's layout-only name.
     function rerollLine(button) {
       const line = activeReview.lines[Number(button.dataset.line)];
       line.phrase = choosePhrase(line.bank, activeReview);
-      updateLine(button, line);
+      const block = button.closest("li, p");
+      transition(() => updateLine(button, line),
+        [...memoParts(), [block, "reroll", block.matches("li") ? "slot" : "swap"]]);
       notify("Line updated.");
     }
 
@@ -1365,22 +1434,12 @@
     document.querySelector("#copy-plain").addEventListener("click", (event) => copyReview("plain", event.currentTarget));
     for (const format of ["slack", "teams"]) {
       document.querySelector("#copy-" + format).addEventListener("click", () => {
-        const trigger = formats.querySelector("summary");
-        formats.open = false;
-        trigger.focus();
-        copyReview(format, trigger);
+        formatMenu.hidePopover();
+        formatToggle.focus();
+        copyReview(format, formatToggle);
       });
     }
     copyDialog.addEventListener("close", () => copyReturnFocus?.focus());
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && formats.open) {
-        formats.open = false;
-        formats.querySelector("summary").focus();
-      }
-    });
-    document.addEventListener("click", (event) => {
-      if (formats.open && !formats.contains(event.target)) formats.open = false;
-    });
     document.querySelector("#print-review").addEventListener("click", () => window.print());
 
     updateTraits();
